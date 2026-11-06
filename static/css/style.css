@@ -1,0 +1,74 @@
+:root {
+  --rouge: #e3350d;
+  --rouge-fonce: #b32a0a;
+  --fond: #f4f6fb;
+}
+
+body {
+  font-family: 'Nunito', system-ui, sans-serif;
+  background: var(--fond);
+}
+
+.barre {
+  background: linear-gradient(90deg, var(--rouge), var(--rouge-fonce));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+}
+
+.pokeball {
+  display: inline-block;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-right: .4rem;
+  vertical-align: -.2rem;
+  border-radius: 50%;
+  border: 2px solid #222;
+  background: linear-gradient(#fff 0 44%, #222 44% 56%, #fff 56% 100%);
+}
+
+.carte {
+  border: 0;
+  border-radius: 1rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+  transition: transform .15s, box-shadow .15s;
+}
+
+.carte:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .12);
+}
+
+.sprite {
+  image-rendering: pixelated;
+}
+
+.badge-type {
+  display: inline-block;
+  min-width: 5.5rem;
+  padding: .25rem .6rem;
+  border-radius: 1rem;
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 800;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .3);
+}
+
+.type-normal { background: #9fa19f; }
+.type-fighting { background: #ff8000; }
+.type-flying { background: #81b9ef; }
+.type-poison { background: #9141cb; }
+.type-ground { background: #915121; }
+.type-rock { background: #afa981; }
+.type-bug { background: #91a119; }
+.type-ghost { background: #704170; }
+.type-steel { background: #60a1b8; }
+.type-fire { background: #e62829; }
+.type-water { background: #2980ef; }
+.type-grass { background: #3fa129; }
+.type-electric { background: #fac000; }
+.type-psychic { background: #ef4179; }
+.type-ice { background: #3dcef3; }
+.type-dragon { background: #5060e1; }
+.type-dark { background: #624d4e; }
+.type-fairy { background: #ef70ef; }
