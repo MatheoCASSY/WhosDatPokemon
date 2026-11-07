@@ -7,11 +7,19 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from pydantic import BaseModel
 
-from pokedex.models import Type
-from pokedex.schemas import TypeAPI, traduire
+from pokedex.models import Attaque, Talent, Type
+from pokedex.schemas import AttaqueAPI, TalentAPI, TypeAPI, traduire
 
 API = 'https://pokeapi.co/api/v2'
 NB_TYPES = 18
+NB_TALENTS = 76
+NB_ATTAQUES = 354
+
+CATEGORIES = {
+    'physical': Attaque.Categorie.PHYSIQUE,
+    'special': Attaque.Categorie.SPECIALE,
+    'status': Attaque.Categorie.STATUT,
+}
 
 S = TypeVar('S', bound=BaseModel)
 
@@ -26,6 +34,8 @@ class Command(BaseCommand):
         self.session = requests.Session()
         self.threads: int = options['threads']
         self.importer_types()
+        self.importer_talents()
+        self.importer_attaques()
         self.stdout.write(self.style.SUCCESS('Import terminé.'))
 
     def recuperer(self, ressource: str, ids: Iterable[int], schema: type[S]) -> list[S]:
@@ -56,3 +66,30 @@ class Command(BaseCommand):
             t.moitie_vers.set(cibles(d.damage_relations.half_damage_to))
             t.aucun_vers.set(cibles(d.damage_relations.no_damage_to))
         self.stdout.write(f'{len(types)} types importés.')
+
+    @transaction.atomic
+    def importer_talents(self) -> None:
+        donnees = self.recuperer('ability', range(1, NB_TALENTS + 1), TalentAPI)
+        for d in donnees:
+            Talent.objects.update_or_create(
+                id=d.id, defaults={'nom': traduire(d.names, d.name), 'description': d.description()}
+            )
+        self.stdout.write(f'{len(donnees)} talents importés.')
+
+    @transaction.atomic
+    def importer_attaques(self) -> None:
+        donnees = self.recuperer('move', range(1, NB_ATTAQUES + 1), AttaqueAPI)
+        types = {t.code: t for t in Type.objects.all()}
+        for d in donnees:
+            Attaque.objects.update_or_create(
+                id=d.id,
+                defaults={
+                    'nom': traduire(d.names, d.name),
+                    'type': types[d.type.name],
+                    'categorie': CATEGORIES[d.damage_class.name],
+                    'puissance': d.power,
+                    'precision': d.accuracy,
+                    'pp': d.pp or 0,
+                },
+            )
+        self.stdout.write(f'{len(donnees)} attaques importées.')
