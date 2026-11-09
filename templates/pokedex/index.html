@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block titre %}Pokédex{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Pokédex</h1>
+<p class="text-body-secondary">Les 386 Pokémon des générations 1 à 3.</p>
+
+
+<div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
+  {% for pokemon in pokemons %}
+    <div class="col">
+      <div class="card carte h-100 text-center">
+        <img src="{{ pokemon.sprite_url }}" class="card-img-top p-2" alt="{{ pokemon.nom }}" loading="lazy">
+        <div class="card-body pt-0">
+          <div class="text-body-secondary small">#{{ pokemon.id|stringformat:'03d' }}</div>
+          <div class="fw-bold">{{ pokemon.nom }}</div>
+          <div class="d-flex flex-column gap-1 align-items-center mt-1">
+            {% for type in pokemon.types %}{% include 'pokedex/_badge_type.html' %}{% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
