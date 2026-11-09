@@ -7,13 +7,14 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from pydantic import BaseModel
 
-from pokedex.models import Attaque, Talent, Type
-from pokedex.schemas import AttaqueAPI, TalentAPI, TypeAPI, traduire
+from pokedex.models import Attaque, Pokemon, Talent, Type
+from pokedex.schemas import AttaqueAPI, EspeceAPI, PokemonAPI, TalentAPI, TypeAPI, traduire
 
 API = 'https://pokeapi.co/api/v2'
 NB_TYPES = 18
 NB_TALENTS = 76
 NB_ATTAQUES = 354
+NB_POKEMONS = 386
 
 CATEGORIES = {
     'physical': Attaque.Categorie.PHYSIQUE,
@@ -29,6 +30,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser) -> None:
         parser.add_argument('--threads', type=int, default=8, help='Requêtes simultanées vers PokéAPI.')
+        parser.add_argument('--pokemons', type=int, default=NB_POKEMONS, help='Nombre de Pokémon à importer.')
 
     def handle(self, *args, **options) -> None:
         self.session = requests.Session()
@@ -36,6 +38,7 @@ class Command(BaseCommand):
         self.importer_types()
         self.importer_talents()
         self.importer_attaques()
+        self.importer_pokemons(options['pokemons'])
         self.stdout.write(self.style.SUCCESS('Import terminé.'))
 
     def recuperer(self, ressource: str, ids: Iterable[int], schema: type[S]) -> list[S]:
@@ -93,3 +96,35 @@ class Command(BaseCommand):
                 },
             )
         self.stdout.write(f'{len(donnees)} attaques importées.')
+
+    @transaction.atomic
+    def importer_pokemons(self, nombre: int) -> None:
+        ids = range(1, min(nombre, NB_POKEMONS) + 1)
+        pokemons = self.recuperer('pokemon', ids, PokemonAPI)
+        especes = {e.id: e for e in self.recuperer('pokemon-species', ids, EspeceAPI)}
+        types = {t.code: t for t in Type.objects.all()}
+        talents = set(Talent.objects.values_list('id', flat=True))
+        attaques = set(Attaque.objects.values_list('id', flat=True))
+
+        for d in pokemons:
+            emplacements = sorted(d.types, key=lambda e: e.slot)
+            pokemon, _ = Pokemon.objects.update_or_create(
+                id=d.id,
+                defaults={
+                    'nom': traduire(especes[d.id].names, d.name.capitalize()),
+                    'sprite_url': d.sprites.meilleur,
+                    'taille': d.height,
+                    'poids': d.weight,
+                    'type1': types[emplacements[0].type.name],
+                    'type2': types[emplacements[1].type.name] if len(emplacements) > 1 else None,
+                    'pv': d.stat('hp'),
+                    'attaque': d.stat('attack'),
+                    'defense': d.stat('defense'),
+                    'att_spe': d.stat('special-attack'),
+                    'def_spe': d.stat('special-defense'),
+                    'vitesse': d.stat('speed'),
+                },
+            )
+            pokemon.talents.set([a.ability.id for a in d.abilities if a.ability.id in talents])
+            pokemon.attaques.set({m.move.id for m in d.moves if m.move.id in attaques})
+        self.stdout.write(f'{len(pokemons)} Pokémon importés.')
