@@ -1,6 +1,6 @@
 from django.db.models import Q, QuerySet
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 
 from .models import Pokemon, Type
 
@@ -25,4 +25,20 @@ def index(request: HttpRequest) -> HttpResponse:
         'types': Type.objects.all(),
         'recherche': recherche,
         'code_type': code_type,
+    })
+
+
+def detail(request: HttpRequest, pk: int) -> HttpResponse:
+    pokemon = get_object_or_404(
+        Pokemon.objects.select_related('type1', 'type2').prefetch_related('talents', 'attaques__type'),
+        pk=pk,
+    )
+    stats = [
+        ('PV', pokemon.pv), ('Attaque', pokemon.attaque), ('Défense', pokemon.defense),
+        ('Att. Spé.', pokemon.att_spe), ('Déf. Spé.', pokemon.def_spe), ('Vitesse', pokemon.vitesse),
+    ]
+    return render(request, 'pokedex/detail.html', {
+        'pokemon': pokemon,
+        'stats': stats,
+        'attaques': sorted(pokemon.attaques.all(), key=lambda a: (a.type_id, a.nom)),
     })

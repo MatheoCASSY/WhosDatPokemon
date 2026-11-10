@@ -24,7 +24,7 @@
 <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
   {% for pokemon in pokemons %}
     <div class="col">
-      <div class="card carte h-100 text-center">
+      <a class="card carte h-100 text-center text-decoration-none text-body" href="{% url 'pokedex:detail' pokemon.id %}">
         <img src="{{ pokemon.sprite_url }}" class="card-img-top p-2" alt="{{ pokemon.nom }}" loading="lazy">
         <div class="card-body pt-0">
           <div class="text-body-secondary small">#{{ pokemon.id|stringformat:'03d' }}</div>
@@ -33,7 +33,7 @@
             {% for type in pokemon.types %}{% include 'pokedex/_badge_type.html' %}{% endfor %}
           </div>
         </div>
-      </div>
+      </a>
     </div>
   {% empty %}
     <p class="text-body-secondary">Aucun Pokémon ne correspond à la recherche.</p>

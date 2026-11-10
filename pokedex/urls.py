@@ -6,4 +6,5 @@ app_name = 'pokedex'
 
 urlpatterns = [
     path('', views.index, name='index'),
+    path('pokemon/<int:pk>/', views.detail, name='detail'),
 ]
