@@ -4,6 +4,22 @@
 <h1 class="h3 mb-3">Pokédex</h1>
 <p class="text-body-secondary">Les 386 Pokémon des générations 1 à 3.</p>
 
+<form class="row g-2 mb-4" method="get" role="search">
+  <div class="col-md-6">
+    <input class="form-control" type="search" name="q" value="{{ recherche }}" placeholder="Nom ou numéro (ex. pika, 25)" aria-label="Rechercher">
+  </div>
+  <div class="col-md-4">
+    <select class="form-select" name="type" aria-label="Type">
+      <option value="">Tous les types</option>
+      {% for type in types %}
+        <option value="{{ type.code }}" {% if type.code == code_type %}selected{% endif %}>{{ type.nom }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-grid">
+    <button class="btn btn-danger" type="submit">Rechercher</button>
+  </div>
+</form>
 
 <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
   {% for pokemon in pokemons %}
@@ -19,6 +35,8 @@
         </div>
       </div>
     </div>
+  {% empty %}
+    <p class="text-body-secondary">Aucun Pokémon ne correspond à la recherche.</p>
   {% endfor %}
 </div>
 {% endblock %}
