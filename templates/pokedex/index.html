@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block titre %}Pokédex{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Pokédex</h1>
+<p class="text-body-secondary">Les 386 Pokémon des générations 1 à 3.</p>
+
+<form class="row g-2 mb-4" method="get" role="search">
+  <div class="col-md-6">
+    <input class="form-control recherche" type="search" name="q" value="{{ recherche }}" placeholder="Nom ou numéro (ex. pika, 25)" aria-label="Rechercher">
+  </div>
+  <div class="col-md-4">
+    <select class="form-select recherche" name="type" aria-label="Type">
+      <option value="">Tous les types</option>
+      {% for type in types %}
+        <option value="{{ type.code }}" {% if type.code == code_type %}selected{% endif %}>{{ type.nom }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-grid">
+    <button class="btn btn-danger rounded-pill" type="submit">Rechercher</button>
+  </div>
+</form>
+
+<div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
+  {% for pokemon in pokemons %}
+    <div class="col">
+      <a class="card carte h-100 text-center text-decoration-none text-body" href="{% url 'pokedex:detail' pokemon.id %}">
+        <img src="{{ pokemon.sprite_url }}" class="card-img-top p-2" alt="{{ pokemon.nom }}" loading="lazy">
+        <div class="card-body pt-0">
+          <div class="text-body-secondary small">#{{ pokemon.id|stringformat:'03d' }}</div>
+          <div class="fw-bold">{{ pokemon.nom }}</div>
+          <div class="d-flex flex-column gap-1 align-items-center mt-1">
+            {% for type in pokemon.types %}{% include 'pokedex/_badge_type.html' %}{% endfor %}
+          </div>
+        </div>
+      </a>
+    </div>
+  {% empty %}
+    <p class="text-body-secondary">Aucun Pokémon ne correspond à la recherche.</p>
+  {% endfor %}
+</div>
+{% endblock %}

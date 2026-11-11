@@ -1,0 +1,46 @@
+from django.db.models import Q, QuerySet
+from django.http import HttpRequest, HttpResponse
+from django.shortcuts import get_object_or_404, render
+
+from .models import Pokemon, Type
+
+
+def filtrer_pokemons(recherche: str, code_type: str) -> QuerySet[Pokemon]:
+    pokemons = Pokemon.objects.select_related('type1', 'type2')
+    if recherche:
+        critere = Q(nom__icontains=recherche)
+        if recherche.lstrip('#').isdigit():
+            critere |= Q(id=int(recherche.lstrip('#')))
+        pokemons = pokemons.filter(critere)
+    if code_type:
+        pokemons = pokemons.filter(Q(type1__code=code_type) | Q(type2__code=code_type))
+    return pokemons
+
+
+def index(request: HttpRequest) -> HttpResponse:
+    recherche = request.GET.get('q', '').strip()
+    code_type = request.GET.get('type', '')
+    return render(request, 'pokedex/index.html', {
+        'pokemons': filtrer_pokemons(recherche, code_type),
+        'types': Type.objects.all(),
+        'recherche': recherche,
+        'code_type': code_type,
+    })
+
+
+def detail(request: HttpRequest, pk: int) -> HttpResponse:
+    pokemon = get_object_or_404(
+        Pokemon.objects.select_related('type1', 'type2').prefetch_related('talents', 'attaques__type'),
+        pk=pk,
+    )
+    stats = [
+        ('PV', pokemon.pv), ('Attaque', pokemon.attaque), ('Défense', pokemon.defense),
+        ('Att. Spé.', pokemon.att_spe), ('Déf. Spé.', pokemon.def_spe), ('Vitesse', pokemon.vitesse),
+    ]
+    return render(request, 'pokedex/detail.html', {
+        'pokemon': pokemon,
+        'stats': stats,
+        'attaques': sorted(pokemon.attaques.all(), key=lambda a: (a.type_id, a.nom)),
+        'precedent': Pokemon.objects.filter(pk__lt=pokemon.pk).order_by('-pk').first(),
+        'suivant': Pokemon.objects.filter(pk__gt=pokemon.pk).order_by('pk').first(),
+    })

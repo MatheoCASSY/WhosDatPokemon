@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block titre %}{{ pokemon.nom }}{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center">
+  {% if precedent %}
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'pokedex:detail' precedent.id %}">&larr; #{{ precedent.id|stringformat:'03d' }} {{ precedent.nom }}</a>
+  {% else %}<span></span>{% endif %}
+  <a href="{% url 'pokedex:index' %}" class="link-secondary small">Retour au pokédex</a>
+  {% if suivant %}
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'pokedex:detail' suivant.id %}">#{{ suivant.id|stringformat:'03d' }} {{ suivant.nom }} &rarr;</a>
+  {% else %}<span></span>{% endif %}
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-4">
+    <div class="card carte fiche text-center p-3 type-fond-{{ pokemon.type1.code }}">
+      <img src="{{ pokemon.sprite_url }}" alt="{{ pokemon.nom }}" class="img-fluid mx-auto" width="300" height="300">
+      <div class="text-body-secondary">#{{ pokemon.id|stringformat:'03d' }}</div>
+      <h1 class="h2 fw-bold">{{ pokemon.nom }}</h1>
+      <div class="d-flex justify-content-center gap-2 mb-3">
+        {% for type in pokemon.types %}{% include 'pokedex/_badge_type.html' %}{% endfor %}
+      </div>
+      <div class="row text-center">
+        <div class="col"><div class="small text-body-secondary">Taille</div><div class="fw-bold">{{ pokemon.taille_m }} m</div></div>
+        <div class="col"><div class="small text-body-secondary">Poids</div><div class="fw-bold">{{ pokemon.poids_kg }} kg</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card carte p-3 mb-4">
+      <h2 class="h5">Statistiques de base</h2>
+      <table class="table table-sm align-middle mb-0">
+        {% for nom, valeur in stats %}
+          <tr>
+            <th class="w-25 fw-semibold">{{ nom }}</th>
+            <td class="w-auto text-end pe-3">{{ valeur }}</td>
+            <td class="w-75">
+              <div class="progress stat-barre" role="progressbar" aria-label="{{ nom }}" aria-valuenow="{{ valeur }}" aria-valuemin="0" aria-valuemax="255">
+                <div class="progress-bar {% if valeur < 50 %}stat-faible{% elif valeur < 80 %}stat-moyenne{% elif valeur < 110 %}stat-bonne{% else %}stat-excellente{% endif %}" style="width: {% widthratio valeur 255 100 %}%"></div>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        <tr><th>Total</th><td class="text-end pe-3 fw-bold">{{ pokemon.total_stats }}</td><td></td></tr>
+      </table>
+    </div>
+
+    <div class="card carte p-3 mb-4">
+      <h2 class="h5">Talents</h2>
+      {% for talent in pokemon.talents.all %}
+        <p class="mb-1"><strong>{{ talent.nom }}</strong> : {{ talent.description }}</p>
+      {% empty %}
+        <p class="text-body-secondary mb-0">Aucun talent connu.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card carte p-3">
+      <h2 class="h5">Attaques apprises ({{ attaques|length }})</h2>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead><tr><th>Nom</th><th>Type</th><th>Catégorie</th><th class="text-end">Puiss.</th><th class="text-end">Préc.</th><th class="text-end">PP</th></tr></thead>
+          <tbody>
+            {% for attaque in attaques %}
+              <tr>
+                <td>{{ attaque.nom }}</td>
+                <td>{% include 'pokedex/_badge_type.html' with type=attaque.type %}</td>
+                <td>{{ attaque.get_categorie_display }}</td>
+                <td class="text-end">{{ attaque.puissance|default:'—' }}</td>
+                <td class="text-end">{{ attaque.precision|default:'—' }}</td>
+                <td class="text-end">{{ attaque.pp }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
