@@ -1,4 +1,5 @@
 from django.test import TestCase
+from django.urls import reverse
 from pydantic import ValidationError
 
 from .models import Type
@@ -67,3 +68,33 @@ class EfficaciteTests(TestCase):
         self.assertEqual(self.feu.efficacite_contre(self.plante), 2.0)
         self.assertEqual(self.feu.efficacite_contre(self.eau), 0.5)
         self.assertEqual(self.eau.efficacite_contre(self.feu), 1.0)
+
+
+class PagesPokedexTests(TestCase):
+    fixtures = ['pokedex']
+
+    def test_index_affiche_les_386(self) -> None:
+        reponse = self.client.get(reverse('pokedex:index'))
+        self.assertEqual(reponse.status_code, 200)
+        self.assertEqual(len(reponse.context['pokemons']), 386)
+
+    def test_recherche_par_nom_et_numero(self) -> None:
+        par_nom = self.client.get(reverse('pokedex:index'), {'q': 'pika'}).context['pokemons']
+        par_numero = self.client.get(reverse('pokedex:index'), {'q': '#25'}).context['pokemons']
+        self.assertEqual([p.id for p in par_nom], [25])
+        self.assertEqual([p.id for p in par_numero], [25])
+
+    def test_filtre_par_type(self) -> None:
+        pokemons = self.client.get(reverse('pokedex:index'), {'type': 'dragon'}).context['pokemons']
+        self.assertTrue(pokemons)
+        self.assertTrue(all('dragon' in {t.code for t in p.types} for p in pokemons))
+
+    def test_fiche_et_navigation(self) -> None:
+        reponse = self.client.get(reverse('pokedex:detail', args=[25]))
+        self.assertEqual(reponse.context['precedent'].id, 24)
+        self.assertEqual(reponse.context['suivant'].id, 26)
+        self.assertIsNone(self.client.get(reverse('pokedex:detail', args=[1])).context['precedent'])
+        self.assertIsNone(self.client.get(reverse('pokedex:detail', args=[386])).context['suivant'])
+
+    def test_fiche_inconnue(self) -> None:
+        self.assertEqual(self.client.get(reverse('pokedex:detail', args=[999])).status_code, 404)
