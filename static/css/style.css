@@ -72,3 +72,61 @@ body {
 .type-dragon { background: #5060e1; }
 .type-dark { background: #624d4e; }
 .type-fairy { background: #ef70ef; }
+
+.carte .card-img-top {
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: radial-gradient(circle, #fff 55%, #eef1f7 100%);
+  border-radius: 1rem 1rem 0 0;
+}
+
+.fiche {
+  position: relative;
+  overflow: hidden;
+}
+
+.fiche::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 55% 0;
+  opacity: .18;
+  background: var(--couleur-type, #ccc);
+}
+
+.fiche > * {
+  position: relative;
+}
+
+.stat-barre {
+  height: .6rem;
+  border-radius: 1rem;
+}
+
+.stat-faible { background: #f34444; }
+.stat-moyenne { background: #ffdd57; }
+.stat-bonne { background: #a0e515; }
+.stat-excellente { background: #23cd5e; }
+
+.recherche {
+  border-radius: 2rem;
+  padding-left: 1.2rem;
+}
+
+.type-fond-normal { --couleur-type: #9fa19f; }
+.type-fond-fighting { --couleur-type: #ff8000; }
+.type-fond-flying { --couleur-type: #81b9ef; }
+.type-fond-poison { --couleur-type: #9141cb; }
+.type-fond-ground { --couleur-type: #915121; }
+.type-fond-rock { --couleur-type: #afa981; }
+.type-fond-bug { --couleur-type: #91a119; }
+.type-fond-ghost { --couleur-type: #704170; }
+.type-fond-steel { --couleur-type: #60a1b8; }
+.type-fond-fire { --couleur-type: #e62829; }
+.type-fond-water { --couleur-type: #2980ef; }
+.type-fond-grass { --couleur-type: #3fa129; }
+.type-fond-electric { --couleur-type: #fac000; }
+.type-fond-psychic { --couleur-type: #ef4179; }
+.type-fond-ice { --couleur-type: #3dcef3; }
+.type-fond-dragon { --couleur-type: #5060e1; }
+.type-fond-dark { --couleur-type: #624d4e; }
+.type-fond-fairy { --couleur-type: #ef70ef; }

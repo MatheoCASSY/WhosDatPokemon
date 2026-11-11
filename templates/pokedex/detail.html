@@ -13,7 +13,7 @@
 
 <div class="row g-4 mt-1">
   <div class="col-lg-4">
-    <div class="card carte text-center p-3">
+    <div class="card carte fiche text-center p-3 type-fond-{{ pokemon.type1.code }}">
       <img src="{{ pokemon.sprite_url }}" alt="{{ pokemon.nom }}" class="img-fluid mx-auto" width="300" height="300">
       <div class="text-body-secondary">#{{ pokemon.id|stringformat:'03d' }}</div>
       <h1 class="h2 fw-bold">{{ pokemon.nom }}</h1>
@@ -36,8 +36,8 @@
             <th class="w-25 fw-semibold">{{ nom }}</th>
             <td class="w-auto text-end pe-3">{{ valeur }}</td>
             <td class="w-75">
-              <div class="progress" role="progressbar" aria-label="{{ nom }}" aria-valuenow="{{ valeur }}" aria-valuemin="0" aria-valuemax="255">
-                <div class="progress-bar" style="width: {% widthratio valeur 255 100 %}%"></div>
+              <div class="progress stat-barre" role="progressbar" aria-label="{{ nom }}" aria-valuenow="{{ valeur }}" aria-valuemin="0" aria-valuemax="255">
+                <div class="progress-bar {% if valeur < 50 %}stat-faible{% elif valeur < 80 %}stat-moyenne{% elif valeur < 110 %}stat-bonne{% else %}stat-excellente{% endif %}" style="width: {% widthratio valeur 255 100 %}%"></div>
               </div>
             </td>
           </tr>

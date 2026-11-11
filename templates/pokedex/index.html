@@ -6,10 +6,10 @@
 
 <form class="row g-2 mb-4" method="get" role="search">
   <div class="col-md-6">
-    <input class="form-control" type="search" name="q" value="{{ recherche }}" placeholder="Nom ou numéro (ex. pika, 25)" aria-label="Rechercher">
+    <input class="form-control recherche" type="search" name="q" value="{{ recherche }}" placeholder="Nom ou numéro (ex. pika, 25)" aria-label="Rechercher">
   </div>
   <div class="col-md-4">
-    <select class="form-select" name="type" aria-label="Type">
+    <select class="form-select recherche" name="type" aria-label="Type">
       <option value="">Tous les types</option>
       {% for type in types %}
         <option value="{{ type.code }}" {% if type.code == code_type %}selected{% endif %}>{{ type.nom }}</option>
@@ -17,7 +17,7 @@
     </select>
   </div>
   <div class="col-md-2 d-grid">
-    <button class="btn btn-danger" type="submit">Rechercher</button>
+    <button class="btn btn-danger rounded-pill" type="submit">Rechercher</button>
   </div>
 </form>
 
