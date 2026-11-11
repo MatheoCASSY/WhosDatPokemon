@@ -1,7 +1,15 @@
 {% extends 'base.html' %}
 {% block titre %}{{ pokemon.nom }}{% endblock %}
 {% block contenu %}
-<a href="{% url 'pokedex:index' %}" class="link-secondary small">&larr; Retour au pokédex</a>
+<div class="d-flex justify-content-between align-items-center">
+  {% if precedent %}
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'pokedex:detail' precedent.id %}">&larr; #{{ precedent.id|stringformat:'03d' }} {{ precedent.nom }}</a>
+  {% else %}<span></span>{% endif %}
+  <a href="{% url 'pokedex:index' %}" class="link-secondary small">Retour au pokédex</a>
+  {% if suivant %}
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'pokedex:detail' suivant.id %}">#{{ suivant.id|stringformat:'03d' }} {{ suivant.nom }} &rarr;</a>
+  {% else %}<span></span>{% endif %}
+</div>
 
 <div class="row g-4 mt-1">
   <div class="col-lg-4">

@@ -41,4 +41,6 @@ def detail(request: HttpRequest, pk: int) -> HttpResponse:
         'pokemon': pokemon,
         'stats': stats,
         'attaques': sorted(pokemon.attaques.all(), key=lambda a: (a.type_id, a.nom)),
+        'precedent': Pokemon.objects.filter(pk__lt=pokemon.pk).order_by('-pk').first(),
+        'suivant': Pokemon.objects.filter(pk__gt=pokemon.pk).order_by('pk').first(),
     })
