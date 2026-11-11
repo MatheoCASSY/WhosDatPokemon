@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block titre %}Types{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Types</h1>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+  {% for type in types %}
+    <a href="{% url 'pokedex:index' %}?type={{ type.code }}" class="text-decoration-none">{% include 'pokedex/_badge_type.html' %}</a>
+  {% endfor %}
+</div>
+
+<div class="card carte p-3">
+  <h2 class="h5">Table des efficacités</h2>
+  <p class="small text-body-secondary">Ligne : type de l'attaque. Colonne : type du Pokémon qui la reçoit. 2 = super efficace, ½ = peu efficace, 0 = aucun effet.</p>
+  <div class="table-responsive">
+    <table class="table table-bordered table-sm text-center align-middle tableau-types mb-0">
+      <thead>
+        <tr>
+          <th></th>
+          {% for type in types %}<th><span class="badge-type badge-mini type-{{ type.code }}" title="{{ type.nom }}">{{ type.nom|slice:':3' }}</span></th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for attaquant, ligne in tableau %}
+          <tr>
+            <th class="text-start">{% include 'pokedex/_badge_type.html' with type=attaquant %}</th>
+            {% for valeur in ligne %}
+              <td class="{% if valeur == '2' %}efficace{% elif valeur == '½' %}peu-efficace{% elif valeur == '0' %}sans-effet{% endif %}">{{ valeur }}</td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

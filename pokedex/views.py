@@ -44,3 +44,24 @@ def detail(request: HttpRequest, pk: int) -> HttpResponse:
         'precedent': Pokemon.objects.filter(pk__lt=pokemon.pk).order_by('-pk').first(),
         'suivant': Pokemon.objects.filter(pk__gt=pokemon.pk).order_by('pk').first(),
     })
+
+
+def liste_types(request: HttpRequest) -> HttpResponse:
+    types = list(Type.objects.prefetch_related('double_vers', 'moitie_vers', 'aucun_vers'))
+    tableau = []
+    for attaquant in types:
+        doubles = {t.pk for t in attaquant.double_vers.all()}
+        moities = {t.pk for t in attaquant.moitie_vers.all()}
+        aucuns = {t.pk for t in attaquant.aucun_vers.all()}
+        ligne = []
+        for defenseur in types:
+            if defenseur.pk in aucuns:
+                ligne.append('0')
+            elif defenseur.pk in doubles:
+                ligne.append('2')
+            elif defenseur.pk in moities:
+                ligne.append('½')
+            else:
+                ligne.append('')
+        tableau.append((attaquant, ligne))
+    return render(request, 'pokedex/types.html', {'types': types, 'tableau': tableau})

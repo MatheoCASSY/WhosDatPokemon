@@ -130,3 +130,18 @@ body {
 .type-fond-dragon { --couleur-type: #5060e1; }
 .type-fond-dark { --couleur-type: #624d4e; }
 .type-fond-fairy { --couleur-type: #ef70ef; }
+
+.badge-mini {
+  min-width: 2.2rem;
+  padding: .2rem .3rem;
+  font-size: .65rem;
+}
+
+.tableau-types td {
+  width: 2.2rem;
+  font-weight: 800;
+}
+
+.efficace { background: #c8f0c0 !important; }
+.peu-efficace { background: #f8d0c8 !important; }
+.sans-effet { background: #444 !important; color: #fff; }
