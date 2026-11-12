@@ -2,7 +2,7 @@ from django.db.models import Q, QuerySet
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 
-from .models import Attaque, Pokemon, Type
+from .models import Attaque, Pokemon, Talent, Type
 
 
 def filtrer_pokemons(recherche: str, code_type: str) -> QuerySet[Pokemon]:
@@ -86,3 +86,11 @@ def liste_attaques(request: HttpRequest) -> HttpResponse:
         'code_type': code_type,
         'categorie': categorie,
     })
+
+
+def liste_talents(request: HttpRequest) -> HttpResponse:
+    recherche = request.GET.get('q', '').strip()
+    talents = Talent.objects.prefetch_related('pokemons')
+    if recherche:
+        talents = talents.filter(Q(nom__icontains=recherche) | Q(description__icontains=recherche))
+    return render(request, 'pokedex/talents.html', {'talents': talents, 'recherche': recherche})

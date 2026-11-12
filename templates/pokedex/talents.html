@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block titre %}Talents{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Talents</h1>
+
+<form class="row g-2 mb-4" method="get" role="search">
+  <div class="col-md-10">
+    <input class="form-control recherche" type="search" name="q" value="{{ recherche }}" placeholder="Nom ou effet du talent" aria-label="Rechercher">
+  </div>
+  <div class="col-md-2 d-grid">
+    <button class="btn btn-danger rounded-pill" type="submit">Rechercher</button>
+  </div>
+</form>
+
+<div class="row row-cols-1 row-cols-md-2 g-3">
+  {% for talent in talents %}
+    <div class="col">
+      <div class="card carte h-100 p-3">
+        <h2 class="h6 fw-bold mb-1">{{ talent.nom }}</h2>
+        <p class="small mb-2">{{ talent.description }}</p>
+        <div class="d-flex flex-wrap gap-1">
+          {% for pokemon in talent.pokemons.all %}
+            <a href="{% url 'pokedex:detail' pokemon.id %}" class="badge rounded-pill text-bg-light border text-decoration-none">{{ pokemon.nom }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-body-secondary">Aucun talent ne correspond.</p>
+  {% endfor %}
+</div>
+{% endblock %}
