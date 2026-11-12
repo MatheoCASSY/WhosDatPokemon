@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block titre %}Attaques{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Attaques</h1>
+
+<form class="row g-2 mb-4" method="get" role="search">
+  <div class="col-md-5">
+    <input class="form-control recherche" type="search" name="q" value="{{ recherche }}" placeholder="Nom de l'attaque" aria-label="Rechercher">
+  </div>
+  <div class="col-md-3">
+    <select class="form-select recherche" name="type" aria-label="Type">
+      <option value="">Tous les types</option>
+      {% for type in types %}
+        <option value="{{ type.code }}" {% if type.code == code_type %}selected{% endif %}>{{ type.nom }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select class="form-select recherche" name="categorie" aria-label="Catégorie">
+      <option value="">Toutes</option>
+      {% for valeur, libelle in categories %}
+        <option value="{{ valeur }}" {% if valeur == categorie %}selected{% endif %}>{{ libelle }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-grid">
+    <button class="btn btn-danger rounded-pill" type="submit">Filtrer</button>
+  </div>
+</form>
+
+<div class="card carte p-3">
+  <p class="small text-body-secondary">{{ attaques|length }} attaque{{ attaques|length|pluralize }}</p>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0">
+      <thead><tr><th>#</th><th>Nom</th><th>Type</th><th>Catégorie</th><th class="text-end">Puissance</th><th class="text-end">Précision</th><th class="text-end">PP</th></tr></thead>
+      <tbody>
+        {% for attaque in attaques %}
+          <tr>
+            <td class="text-body-secondary">{{ attaque.id }}</td>
+            <td class="fw-semibold">{{ attaque.nom }}</td>
+            <td>{% include 'pokedex/_badge_type.html' with type=attaque.type %}</td>
+            <td>{{ attaque.get_categorie_display }}</td>
+            <td class="text-end">{{ attaque.puissance|default:'—' }}</td>
+            <td class="text-end">{{ attaque.precision|default:'—' }}</td>
+            <td class="text-end">{{ attaque.pp }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="text-body-secondary">Aucune attaque ne correspond.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
