@@ -98,3 +98,27 @@ class PagesPokedexTests(TestCase):
 
     def test_fiche_inconnue(self) -> None:
         self.assertEqual(self.client.get(reverse('pokedex:detail', args=[999])).status_code, 404)
+
+
+class PagesIndexTests(TestCase):
+    fixtures = ['pokedex']
+
+    def test_page_types(self) -> None:
+        reponse = self.client.get(reverse('pokedex:types'))
+        self.assertEqual(reponse.status_code, 200)
+        self.assertEqual(len(reponse.context['tableau']), 18)
+
+    def test_page_attaques_filtrees(self) -> None:
+        reponse = self.client.get(reverse('pokedex:attaques'), {'type': 'fire', 'categorie': 'speciale'})
+        attaques = reponse.context['attaques']
+        self.assertTrue(attaques)
+        self.assertTrue(all(a.type.code == 'fire' and a.categorie == 'speciale' for a in attaques))
+
+    def test_page_talents(self) -> None:
+        reponse = self.client.get(reverse('pokedex:talents'), {'q': 'Statik'})
+        self.assertEqual([t.nom for t in reponse.context['talents']], ['Statik'])
+
+    def test_liens_du_menu(self) -> None:
+        contenu = self.client.get(reverse('pokedex:index')).content.decode()
+        for nom in ('types', 'attaques', 'talents'):
+            self.assertIn(f'href="{reverse(f"pokedex:{nom}")}"', contenu)

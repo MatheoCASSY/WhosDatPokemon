@@ -12,14 +12,21 @@
 <body>
   <nav class="navbar navbar-expand-lg navbar-dark barre">
     <div class="container">
-      <a class="navbar-brand fw-bold" href="/">
+      <a class="navbar-brand fw-bold" href="{% url 'pokedex:index' %}">
         <span class="pokeball"></span> WhosDatPokemon
       </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menu">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="menu">
-        <ul class="navbar-nav me-auto">{% block menu %}{% endblock %}</ul>
+        <ul class="navbar-nav me-auto">
+          {% with vue=request.resolver_match.view_name %}
+          <li class="nav-item"><a class="nav-link {% if vue == 'pokedex:index' or vue == 'pokedex:detail' %}active{% endif %}" href="{% url 'pokedex:index' %}">Pokédex</a></li>
+          <li class="nav-item"><a class="nav-link {% if vue == 'pokedex:types' %}active{% endif %}" href="{% url 'pokedex:types' %}">Types</a></li>
+          <li class="nav-item"><a class="nav-link {% if vue == 'pokedex:attaques' %}active{% endif %}" href="{% url 'pokedex:attaques' %}">Attaques</a></li>
+          <li class="nav-item"><a class="nav-link {% if vue == 'pokedex:talents' %}active{% endif %}" href="{% url 'pokedex:talents' %}">Talents</a></li>
+          {% endwith %}
+        </ul>
         <ul class="navbar-nav">{% block menu_compte %}{% endblock %}</ul>
       </div>
     </div>
