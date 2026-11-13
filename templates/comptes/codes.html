@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block titre %}Codes d'invitation{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Codes d'invitation</h1>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn btn-danger rounded-pill" type="submit">Générer un code</button>
+  </form>
+</div>
+<div class="card carte p-3">
+  <table class="table table-sm align-middle mb-0">
+    <thead><tr><th>Code</th><th>Créé par</th><th>Créé le</th><th>État</th></tr></thead>
+    <tbody>
+      {% for code in codes %}
+        <tr>
+          <td><code class="fs-6">{{ code.code }}</code></td>
+          <td>{{ code.cree_par.username }}</td>
+          <td>{{ code.cree_le|date:'d/m/Y H:i' }}</td>
+          <td>
+            {% if code.est_disponible %}<span class="badge text-bg-success">Disponible</span>
+            {% else %}<span class="badge text-bg-secondary">Utilisé par {{ code.utilise_par.username|default:'un compte supprimé' }}</span>{% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="text-body-secondary">Aucun code pour l'instant.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
