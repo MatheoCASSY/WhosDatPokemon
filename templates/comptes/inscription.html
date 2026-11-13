@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block titre %}Inscription{% endblock %}
+{% block contenu %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card carte p-4">
+      <h1 class="h4 mb-3">Créer un compte</h1>
+      <form method="post" novalidate>
+        {% include '_formulaire.html' %}
+        <button class="btn btn-danger w-100 rounded-pill" type="submit">S'inscrire</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
