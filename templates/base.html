@@ -27,7 +27,20 @@
           <li class="nav-item"><a class="nav-link {% if vue == 'pokedex:talents' %}active{% endif %}" href="{% url 'pokedex:talents' %}">Talents</a></li>
           {% endwith %}
         </ul>
-        <ul class="navbar-nav">{% block menu_compte %}{% endblock %}</ul>
+        <ul class="navbar-nav align-items-lg-center gap-lg-2">
+          {% if user.is_authenticated %}
+            <li class="nav-item"><span class="navbar-text text-white">{{ user.username }}</span></li>
+            <li class="nav-item">
+              <form method="post" action="{% url 'comptes:deconnexion' %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-light rounded-pill" type="submit">Déconnexion</button>
+              </form>
+            </li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'comptes:connexion' %}">Connexion</a></li>
+            <li class="nav-item"><a class="btn btn-sm btn-light rounded-pill" href="{% url 'comptes:inscription' %}">Inscription</a></li>
+          {% endif %}
+        </ul>
       </div>
     </div>
   </nav>
