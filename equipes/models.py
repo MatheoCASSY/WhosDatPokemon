@@ -10,6 +10,11 @@ TOTAL_EV_MAX = 510
 STATS = ('pv', 'attaque', 'defense', 'att_spe', 'def_spe', 'vitesse')
 
 
+def calculer_stat(base: int, iv: int, ev: int, niveau: int, est_pv: bool = False) -> int:
+    valeur = (2 * base + iv + ev // 4) * niveau // 100
+    return valeur + niveau + 10 if est_pv else valeur + 5
+
+
 def champ_iv() -> models.PositiveSmallIntegerField:
     return models.PositiveSmallIntegerField(default=31, validators=[MaxValueValidator(31)])
 
@@ -75,6 +80,18 @@ class MembreEquipe(models.Model):
     @property
     def total_ev(self) -> int:
         return sum(getattr(self, f'ev_{stat}') for stat in STATS)
+
+    def stat(self, nom: str) -> int:
+        return calculer_stat(
+            base=getattr(self.pokemon, nom),
+            iv=getattr(self, f'iv_{nom}'),
+            ev=getattr(self, f'ev_{nom}'),
+            niveau=self.niveau,
+            est_pv=nom == 'pv',
+        )
+
+    def stats(self) -> dict[str, int]:
+        return {nom: self.stat(nom) for nom in STATS}
 
     def clean(self) -> None:
         if self.total_ev > TOTAL_EV_MAX:
