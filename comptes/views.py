@@ -42,3 +42,8 @@ def inscription(request: HttpRequest) -> HttpResponse:
         messages.success(request, f'Bienvenue {utilisateur.username} !')
         return redirect('pokedex:index')
     return render(request, 'comptes/inscription.html', {'form': form})
+
+
+@login_required
+def compte(request: HttpRequest) -> HttpResponse:
+    return render(request, 'comptes/compte.html')

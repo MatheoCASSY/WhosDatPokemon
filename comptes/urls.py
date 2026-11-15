@@ -7,6 +7,7 @@ from .forms import ConnexionForm
 app_name = 'comptes'
 
 urlpatterns = [
+    path('', views.compte, name='compte'),
     path('inscription/', views.inscription, name='inscription'),
     path(
         'connexion/',

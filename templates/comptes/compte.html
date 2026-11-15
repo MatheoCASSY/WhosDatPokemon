@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block titre %}Mon compte{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Mon compte</h1>
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card carte p-4">
+      <h2 class="h5 mb-3">Dresseur</h2>
+      <dl class="row mb-0">
+        <dt class="col-6">Pseudo</dt><dd class="col-6">{{ user.username }}</dd>
+        <dt class="col-6">Rôle</dt><dd class="col-6">{{ user.get_role_display }}</dd>
+        <dt class="col-6">Inscrit le</dt><dd class="col-6">{{ user.date_joined|date:'d/m/Y' }}</dd>
+        <dt class="col-6">Dernière connexion</dt><dd class="col-6">{{ user.last_login|date:'d/m/Y H:i'|default:'—' }}</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+{% endblock %}

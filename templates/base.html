@@ -29,7 +29,10 @@
         </ul>
         <ul class="navbar-nav align-items-lg-center gap-lg-2">
           {% if user.is_authenticated %}
-            <li class="nav-item"><span class="navbar-text text-white">{{ user.username }}</span></li>
+            {% if user.est_admin %}
+              <li class="nav-item"><a class="nav-link" href="{% url 'comptes:codes' %}">Codes d'invitation</a></li>
+            {% endif %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'comptes:compte' %}">{{ user.username }}</a></li>
             <li class="nav-item">
               <form method="post" action="{% url 'comptes:deconnexion' %}">
                 {% csrf_token %}
