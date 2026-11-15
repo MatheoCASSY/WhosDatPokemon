@@ -14,5 +14,21 @@
       </dl>
     </div>
   </div>
+  <div class="col-md-7">
+    <div class="card carte p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Mes équipes</h2>
+        <a class="btn btn-sm btn-outline-danger rounded-pill" href="{% url 'equipes:liste' %}">Gérer</a>
+      </div>
+      {% for equipe in user.equipes.all %}
+        <div class="d-flex justify-content-between border-bottom py-2">
+          <span class="fw-semibold">{{ equipe.nom }}</span>
+          <span class="text-body-secondary small">{{ equipe.membres.count }}/5 Pokémon</span>
+        </div>
+      {% empty %}
+        <p class="text-body-secondary mb-0">Aucune équipe pour l'instant.</p>
+      {% endfor %}
+    </div>
+  </div>
 </div>
 {% endblock %}

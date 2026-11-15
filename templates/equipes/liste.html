@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block titre %}Mes équipes{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Mes équipes</h1>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    {% for equipe in equipes %}
+      <div class="card carte p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <h2 class="h5 mb-0">{{ equipe.nom }}</h2>
+          <span class="badge text-bg-light border">{{ equipe.membres.all|length }}/5</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          {% for membre in equipe.membres.all %}
+            <img src="{{ membre.pokemon.sprite_url }}" alt="{{ membre.nom }}" title="{{ membre.nom }} (niv. {{ membre.niveau }})" width="72" height="72">
+          {% empty %}
+            <span class="text-body-secondary small">Équipe vide : ajoute des Pokémon depuis le pokédex.</span>
+          {% endfor %}
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-body-secondary">Tu n'as pas encore d'équipe.</p>
+    {% endfor %}
+  </div>
+  <div class="col-lg-4">
+    <div class="card carte p-3">
+      <h2 class="h5">Nouvelle équipe</h2>
+      <form method="post" novalidate>
+        {% include '_formulaire.html' %}
+        <button class="btn btn-danger w-100 rounded-pill" type="submit">Créer</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
