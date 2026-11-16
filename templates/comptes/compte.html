@@ -22,7 +22,7 @@
       </div>
       {% for equipe in user.equipes.all %}
         <div class="d-flex justify-content-between border-bottom py-2">
-          <span class="fw-semibold">{{ equipe.nom }}</span>
+          <a class="fw-semibold link-dark text-decoration-none" href="{% url 'equipes:detail' equipe.pk %}">{{ equipe.nom }}</a>
           <span class="text-body-secondary small">{{ equipe.membres.count }}/5 Pokémon</span>
         </div>
       {% empty %}

@@ -1,9 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from .forms import EquipeForm
+from .models import TAILLE_MAX_EQUIPE, Equipe, MembreEquipe
 
 
 @login_required
@@ -17,3 +19,42 @@ def liste_equipes(request: HttpRequest) -> HttpResponse:
         return redirect('equipes:liste')
     equipes = request.user.equipes.prefetch_related('membres__pokemon')
     return render(request, 'equipes/liste.html', {'equipes': equipes, 'form': form})
+
+
+def equipe_du_dresseur(request: HttpRequest, pk: int) -> Equipe:
+    return get_object_or_404(Equipe, pk=pk, dresseur=request.user)
+
+
+@login_required
+def detail_equipe(request: HttpRequest, pk: int) -> HttpResponse:
+    equipe = equipe_du_dresseur(request, pk)
+    form = EquipeForm(request.POST or None, instance=equipe)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Équipe renommée.')
+        return redirect('equipes:detail', pk=equipe.pk)
+    membres = equipe.membres.select_related(
+        'pokemon__type1', 'pokemon__type2', 'talent',
+        'attaque1__type', 'attaque2__type', 'attaque3__type', 'attaque4__type',
+    )
+    return render(request, 'equipes/detail.html', {
+        'equipe': equipe, 'membres': membres, 'form': form, 'taille_max': TAILLE_MAX_EQUIPE,
+    })
+
+
+@login_required
+@require_POST
+def supprimer_equipe(request: HttpRequest, pk: int) -> HttpResponse:
+    equipe = equipe_du_dresseur(request, pk)
+    equipe.delete()
+    messages.success(request, f'Équipe « {equipe.nom} » supprimée.')
+    return redirect('equipes:liste')
+
+
+@login_required
+@require_POST
+def retirer_membre(request: HttpRequest, pk: int) -> HttpResponse:
+    membre = get_object_or_404(MembreEquipe, pk=pk, equipe__dresseur=request.user)
+    membre.delete()
+    messages.success(request, f'{membre.nom} a quitté l\'équipe.')
+    return redirect('equipes:detail', pk=membre.equipe_id)
