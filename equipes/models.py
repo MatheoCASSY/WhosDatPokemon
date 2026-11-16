@@ -8,6 +8,7 @@ from pokedex.models import Attaque, Pokemon, Talent
 TAILLE_MAX_EQUIPE = 5
 TOTAL_EV_MAX = 510
 STATS = ('pv', 'attaque', 'defense', 'att_spe', 'def_spe', 'vitesse')
+ATTAQUES_A_EVITER = {13, 63, 76, 120, 130, 138, 143, 153, 264, 307, 308, 338}
 
 
 def calculer_stat(base: int, iv: int, ev: int, niveau: int, est_pv: bool = False) -> int:
@@ -21,6 +22,28 @@ def champ_iv() -> models.PositiveSmallIntegerField:
 
 def champ_ev() -> models.PositiveSmallIntegerField:
     return models.PositiveSmallIntegerField(default=0, validators=[MaxValueValidator(252)])
+
+
+def attaques_par_defaut(pokemon: Pokemon, nombre: int = 4) -> list[Attaque]:
+    types = {t.pk for t in pokemon.types}
+
+    def score(attaque: Attaque) -> float:
+        stab = 1.5 if attaque.type_id in types else 1.0
+        return (attaque.puissance or 0) * (attaque.precision or 100) / 100 * stab
+
+    offensives = sorted(
+        (a for a in pokemon.attaques.all() if a.est_offensive and a.pk not in ATTAQUES_A_EVITER),
+        key=score,
+        reverse=True,
+    )
+    choisies: list[Attaque] = []
+    for attaque in offensives:
+        if attaque.type_id not in {a.type_id for a in choisies}:
+            choisies.append(attaque)
+    for attaque in offensives:
+        if attaque not in choisies:
+            choisies.append(attaque)
+    return choisies[:nombre]
 
 
 class Equipe(models.Model):
@@ -65,6 +88,22 @@ class MembreEquipe(models.Model):
     class Meta:
         ordering = ['id']
         verbose_name = "membre d'équipe"
+
+    @classmethod
+    def creer(cls, equipe: Equipe, pokemon: Pokemon) -> 'MembreEquipe':
+        attaques = attaques_par_defaut(pokemon) + [None] * 4
+        membre = cls(
+            equipe=equipe,
+            pokemon=pokemon,
+            talent=pokemon.talents.first(),
+            attaque1=attaques[0],
+            attaque2=attaques[1],
+            attaque3=attaques[2],
+            attaque4=attaques[3],
+        )
+        membre.full_clean()
+        membre.save()
+        return membre
 
     def __str__(self) -> str:
         return self.nom

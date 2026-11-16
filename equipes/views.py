@@ -1,8 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+
+from pokedex.models import Pokemon
 
 from .forms import EquipeForm
 from .models import TAILLE_MAX_EQUIPE, Equipe, MembreEquipe
@@ -58,3 +61,17 @@ def retirer_membre(request: HttpRequest, pk: int) -> HttpResponse:
     membre.delete()
     messages.success(request, f'{membre.nom} a quitté l\'équipe.')
     return redirect('equipes:detail', pk=membre.equipe_id)
+
+
+@login_required
+@require_POST
+def ajouter_membre(request: HttpRequest, pokemon_pk: int) -> HttpResponse:
+    pokemon = get_object_or_404(Pokemon, pk=pokemon_pk)
+    equipe = equipe_du_dresseur(request, request.POST.get('equipe', 0))
+    try:
+        MembreEquipe.creer(equipe, pokemon)
+    except ValidationError as erreur:
+        messages.error(request, ' '.join(erreur.messages))
+        return redirect('pokedex:detail', pk=pokemon.pk)
+    messages.success(request, f'{pokemon.nom} a rejoint « {equipe.nom} ».')
+    return redirect('equipes:detail', pk=equipe.pk)
