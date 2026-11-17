@@ -7,8 +7,8 @@ from django.views.decorators.http import require_POST
 
 from pokedex.models import Pokemon
 
-from .forms import EquipeForm
-from .models import TAILLE_MAX_EQUIPE, Equipe, MembreEquipe
+from .forms import LIBELLES_STATS, EquipeForm, MembreForm
+from .models import TAILLE_MAX_EQUIPE, TOTAL_EV_MAX, Equipe, MembreEquipe
 
 
 @login_required
@@ -75,3 +75,21 @@ def ajouter_membre(request: HttpRequest, pokemon_pk: int) -> HttpResponse:
         return redirect('pokedex:detail', pk=pokemon.pk)
     messages.success(request, f'{pokemon.nom} a rejoint « {equipe.nom} ».')
     return redirect('equipes:detail', pk=equipe.pk)
+
+
+@login_required
+def detail_membre(request: HttpRequest, pk: int) -> HttpResponse:
+    membre = get_object_or_404(
+        MembreEquipe.objects.select_related('equipe', 'pokemon__type1', 'pokemon__type2'),
+        pk=pk,
+        equipe__dresseur=request.user,
+    )
+    form = MembreForm(request.POST or None, instance=membre)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, f'{membre.nom} a été mis à jour.')
+        return redirect('equipes:membre', pk=membre.pk)
+    stats = list(zip(LIBELLES_STATS, membre.stats().values()))
+    return render(request, 'equipes/membre.html', {
+        'membre': membre, 'form': form, 'stats': stats, 'total_ev_max': TOTAL_EV_MAX,
+    })

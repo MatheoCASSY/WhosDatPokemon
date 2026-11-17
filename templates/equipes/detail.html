@@ -25,6 +25,7 @@
           {% for attaque in membre.attaques %}<li>{% include 'pokedex/_badge_type.html' with type=attaque.type %} {{ attaque.nom }}</li>{% empty %}<li class="text-body-secondary">Aucune attaque</li>{% endfor %}
         </ul>
         <div class="mt-auto d-flex gap-2">
+          <a class="btn btn-sm btn-danger rounded-pill" href="{% url 'equipes:membre' membre.pk %}">Gérer</a>
           <form method="post" action="{% url 'equipes:retirer_membre' membre.pk %}">
             {% csrf_token %}
             <button class="btn btn-sm btn-outline-secondary rounded-pill" type="submit">Retirer</button>
