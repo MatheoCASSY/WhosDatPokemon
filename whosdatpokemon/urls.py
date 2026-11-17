@@ -5,4 +5,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('pokedex.urls')),
     path('compte/', include('comptes.urls')),
+    path('equipes/', include('equipes.urls')),
 ]

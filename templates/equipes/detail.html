@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block titre %}{{ equipe.nom }}{% endblock %}
+{% block contenu %}
+<a href="{% url 'equipes:liste' %}" class="link-secondary small">&larr; Mes équipes</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 my-2">
+  <h1 class="h3 mb-0">{{ equipe.nom }} <span class="badge text-bg-light border fs-6 align-middle">{{ membres|length }}/{{ taille_max }}</span></h1>
+  {% if membres|length < taille_max %}
+    <a class="btn btn-outline-danger rounded-pill btn-sm" href="{% url 'pokedex:index' %}">+ Ajouter un Pokémon depuis le pokédex</a>
+  {% endif %}
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-4">
+  {% for membre in membres %}
+    <div class="col">
+      <div class="card carte h-100 p-3">
+        <div class="d-flex align-items-center gap-3">
+          <img src="{{ membre.pokemon.sprite_url }}" alt="{{ membre.pokemon.nom }}" width="96" height="96">
+          <div>
+            <div class="fw-bold">{{ membre.nom }}</div>
+            <div class="small text-body-secondary">{{ membre.pokemon.nom }} · niv. {{ membre.niveau }}</div>
+            <div class="d-flex gap-1 mt-1">{% for type in membre.pokemon.types %}{% include 'pokedex/_badge_type.html' %}{% endfor %}</div>
+          </div>
+        </div>
+        <ul class="list-unstyled small mt-2 mb-2">
+          {% for attaque in membre.attaques %}<li>{% include 'pokedex/_badge_type.html' with type=attaque.type %} {{ attaque.nom }}</li>{% empty %}<li class="text-body-secondary">Aucune attaque</li>{% endfor %}
+        </ul>
+        <div class="mt-auto d-flex gap-2">
+          <a class="btn btn-sm btn-danger rounded-pill" href="{% url 'equipes:membre' membre.pk %}">Gérer</a>
+          <form method="post" action="{% url 'equipes:retirer_membre' membre.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-secondary rounded-pill" type="submit">Retirer</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-body-secondary">Cette équipe est vide. Ouvre la fiche d'un Pokémon pour l'ajouter.</p>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card carte p-3">
+      <h2 class="h6">Renommer</h2>
+      <form method="post" class="d-flex gap-2 align-items-end" novalidate>
+        <div class="flex-grow-1">{% include '_formulaire.html' %}</div>
+        <button class="btn btn-danger rounded-pill mb-3" type="submit">Enregistrer</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card carte p-3">
+      <h2 class="h6">Supprimer l'équipe</h2>
+      <form method="post" action="{% url 'equipes:supprimer' equipe.pk %}" onsubmit="return confirm('Supprimer cette équipe ?');">
+        {% csrf_token %}
+        <button class="btn btn-outline-danger rounded-pill" type="submit">Supprimer définitivement</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

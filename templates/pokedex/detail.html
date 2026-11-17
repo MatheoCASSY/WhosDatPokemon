@@ -24,6 +24,19 @@
         <div class="col"><div class="small text-body-secondary">Taille</div><div class="fw-bold">{{ pokemon.taille_m }} m</div></div>
         <div class="col"><div class="small text-body-secondary">Poids</div><div class="fw-bold">{{ pokemon.poids_kg }} kg</div></div>
       </div>
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'equipes:ajouter_membre' pokemon.id %}" class="mt-3 text-start">
+          {% csrf_token %}
+          <label class="form-label small fw-semibold" for="equipe">Ajouter à une équipe</label>
+          <div class="input-group">
+            <select class="form-select" name="equipe" id="equipe" required>
+              {% for equipe in user.equipes.all %}<option value="{{ equipe.pk }}">{{ equipe.nom }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-danger" type="submit">Ajouter</button>
+          </div>
+          {% if not user.equipes.exists %}<div class="form-text"><a href="{% url 'equipes:liste' %}">Crée d'abord une équipe</a>.</div>{% endif %}
+        </form>
+      {% endif %}
     </div>
   </div>
 

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block titre %}{{ membre.nom }}{% endblock %}
+{% block contenu %}
+<a href="{% url 'equipes:detail' membre.equipe.pk %}" class="link-secondary small">&larr; {{ membre.equipe.nom }}</a>
+
+<form method="post" novalidate class="row g-4 mt-1">
+  {% csrf_token %}
+  {% for erreur in form.non_field_errors %}<div class="col-12"><div class="alert alert-danger py-2 mb-0">{{ erreur }}</div></div>{% endfor %}
+
+  <div class="col-lg-4">
+    <div class="card carte fiche text-center p-3 type-fond-{{ membre.pokemon.type1.code }}">
+      <img src="{{ membre.pokemon.sprite_url }}" alt="{{ membre.pokemon.nom }}" class="img-fluid mx-auto" width="220" height="220">
+      <h1 class="h4 fw-bold mb-1">{{ membre.nom }}</h1>
+      <div class="small text-body-secondary mb-2">{{ membre.pokemon.nom }} · niv. {{ membre.niveau }}</div>
+      <div class="d-flex justify-content-center gap-2 mb-3">{% for type in membre.pokemon.types %}{% include 'pokedex/_badge_type.html' %}{% endfor %}</div>
+      <table class="table table-sm mb-0 text-start">
+        {% for nom, valeur in stats %}<tr><th class="fw-semibold">{{ nom }}</th><td class="text-end">{{ valeur }}</td></tr>{% endfor %}
+      </table>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card carte p-3 mb-4">
+      <h2 class="h5">Identité</h2>
+      <div class="row g-3">
+        {% for champ in form %}{% if champ.name == 'surnom' or champ.name == 'niveau' or champ.name == 'talent' %}
+          <div class="col-md-4">
+            <label class="form-label fw-semibold" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+            {{ champ }}
+            {% for erreur in champ.errors %}<div class="text-danger small">{{ erreur }}</div>{% endfor %}
+          </div>
+        {% endif %}{% endfor %}
+      </div>
+    </div>
+
+    <div class="card carte p-3 mb-4">
+      <h2 class="h5">Attaques</h2>
+      <div class="row g-3">
+        {% for champ in form %}{% if 'attaque' in champ.name %}
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+            {{ champ }}
+          </div>
+        {% endif %}{% endfor %}
+      </div>
+    </div>
+
+    <div class="card carte p-3 mb-4">
+      <h2 class="h5">IV et EV</h2>
+      <p class="small text-body-secondary">IV : 0 à 31 par stat. EV : 0 à 252 par stat, {{ total_ev_max }} au total (actuellement {{ membre.total_ev }}).</p>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th></th>{% for champ in form.champs_iv %}<th class="text-center small">{{ champ.label }}</th>{% endfor %}</tr></thead>
+          <tbody>
+            <tr><th>IV</th>{% for champ in form.champs_iv %}<td>{{ champ }}{% for e in champ.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>{% endfor %}</tr>
+            <tr><th>EV</th>{% for champ in form.champs_ev %}<td>{{ champ }}{% for e in champ.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>{% endfor %}</tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <button class="btn btn-danger rounded-pill px-4" type="submit">Enregistrer</button>
+  </div>
+</form>
+{% endblock %}
