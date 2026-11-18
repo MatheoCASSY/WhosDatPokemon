@@ -104,3 +104,18 @@ def calculer_degats(
     stab = STAB if attaque.type in attaquant.types else 1.0
     aleatoire = hasard.randint(85, 100) / 100
     return ResultatAttaque(degats=max(1, int(base * stab * multiplicateur * aleatoire)), efficacite=multiplicateur, touche=True)
+
+
+def choisir_attaque_ia(attaquant: CombattantEtat, defenseur: CombattantEtat, table: TableEfficacite) -> AttaqueEtat:
+    def esperance(attaque: AttaqueEtat) -> float:
+        if attaque.categorie == 'statut' or not attaque.puissance:
+            return 0.0
+        if attaque.categorie == 'physique':
+            ratio = attaquant.attaque / defenseur.defense
+        else:
+            ratio = attaquant.att_spe / defenseur.def_spe
+        stab = STAB if attaque.type in attaquant.types else 1.0
+        precision = (attaque.precision or 100) / 100
+        return attaque.puissance * ratio * stab * precision * efficacite(table, attaque.type, defenseur.types)
+
+    return max(attaquant.attaques, key=esperance)
