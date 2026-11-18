@@ -1,0 +1,63 @@
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+Camp = Literal['joueur', 'adversaire']
+
+
+class AttaqueEtat(BaseModel):
+    id: int
+    nom: str
+    type: str
+    categorie: Literal['physique', 'speciale', 'statut']
+    puissance: int | None = None
+    precision: int | None = None
+
+
+class CombattantEtat(BaseModel):
+    nom: str
+    pokemon_id: int
+    sprite_url: str
+    niveau: int = Field(ge=1, le=100)
+    types: list[str] = Field(min_length=1, max_length=2)
+    pv_max: int = Field(gt=0)
+    pv: int = Field(ge=0)
+    attaque: int
+    defense: int
+    att_spe: int
+    def_spe: int
+    vitesse: int
+    attaques: list[AttaqueEtat] = Field(min_length=1, max_length=4)
+
+    @property
+    def est_ko(self) -> bool:
+        return self.pv <= 0
+
+    @property
+    def pourcentage_pv(self) -> int:
+        return round(100 * self.pv / self.pv_max)
+
+
+class EtatCombat(BaseModel):
+    nom_equipe_joueur: str
+    nom_equipe_adversaire: str
+    joueur: list[CombattantEtat] = Field(min_length=1)
+    adversaire: list[CombattantEtat] = Field(min_length=1)
+    actif_joueur: int = 0
+    actif_adversaire: int = 0
+    tour: int = 1
+    journal: list[str] = []
+    doit_remplacer: bool = False
+    gagnant: Camp | None = None
+
+    @property
+    def pokemon_joueur(self) -> CombattantEtat:
+        return self.joueur[self.actif_joueur]
+
+    @property
+    def pokemon_adversaire(self) -> CombattantEtat:
+        return self.adversaire[self.actif_adversaire]
+
+    @property
+    def termine(self) -> bool:
+        return self.gagnant is not None
