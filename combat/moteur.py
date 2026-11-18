@@ -1,8 +1,13 @@
+import random
+from dataclasses import dataclass
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
 Camp = Literal['joueur', 'adversaire']
+TableEfficacite = dict[str, dict[str, float]]
+
+STAB = 1.5
 
 
 class AttaqueEtat(BaseModel):
@@ -61,3 +66,41 @@ class EtatCombat(BaseModel):
     @property
     def termine(self) -> bool:
         return self.gagnant is not None
+
+
+@dataclass
+class ResultatAttaque:
+    degats: int
+    efficacite: float
+    touche: bool
+
+
+def efficacite(table: TableEfficacite, type_attaque: str, types_cible: list[str]) -> float:
+    multiplicateur = 1.0
+    for type_cible in types_cible:
+        multiplicateur *= table.get(type_attaque, {}).get(type_cible, 1.0)
+    return multiplicateur
+
+
+def calculer_degats(
+    attaquant: CombattantEtat,
+    defenseur: CombattantEtat,
+    attaque: AttaqueEtat,
+    table: TableEfficacite,
+    hasard: random.Random,
+) -> ResultatAttaque:
+    if attaque.precision is not None and hasard.randint(1, 100) > attaque.precision:
+        return ResultatAttaque(degats=0, efficacite=1.0, touche=False)
+    if attaque.categorie == 'statut' or not attaque.puissance:
+        return ResultatAttaque(degats=0, efficacite=1.0, touche=True)
+    if attaque.categorie == 'physique':
+        force, resistance = attaquant.attaque, defenseur.defense
+    else:
+        force, resistance = attaquant.att_spe, defenseur.def_spe
+    multiplicateur = efficacite(table, attaque.type, defenseur.types)
+    if multiplicateur == 0:
+        return ResultatAttaque(degats=0, efficacite=0.0, touche=True)
+    base = ((2 * attaquant.niveau / 5 + 2) * attaque.puissance * force / resistance) / 50 + 2
+    stab = STAB if attaque.type in attaquant.types else 1.0
+    aleatoire = hasard.randint(85, 100) / 100
+    return ResultatAttaque(degats=max(1, int(base * stab * multiplicateur * aleatoire)), efficacite=multiplicateur, touche=True)
