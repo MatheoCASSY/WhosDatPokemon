@@ -3,8 +3,26 @@
 {% block contenu %}
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h4 mb-0">{{ etat.nom_equipe_joueur }} <span class="text-body-secondary">contre</span> {{ etat.nom_equipe_adversaire }}</h1>
-  <span class="badge text-bg-dark">Tour {{ etat.tour }}</span>
+  <div class="d-flex align-items-center gap-2">
+    <span class="badge text-bg-dark">Tour {{ etat.tour }}</span>
+    {% if not etat.termine %}
+      <form method="post" action="{% url 'combat:quitter' %}" onsubmit="return confirm('Abandonner le combat ?');">
+        {% csrf_token %}
+        <button class="btn btn-sm btn-outline-secondary rounded-pill" type="submit">Abandonner</button>
+      </form>
+    {% endif %}
+  </div>
 </div>
+
+{% if etat.termine %}
+  <div class="alert {% if etat.gagnant == 'joueur' %}alert-success{% else %}alert-danger{% endif %} d-flex justify-content-between align-items-center">
+    <span class="fs-5 fw-bold">{% if etat.gagnant == 'joueur' %}Victoire ! {{ etat.nom_equipe_joueur }} remporte le combat.{% else %}Défaite… {{ etat.nom_equipe_adversaire }} remporte le combat.{% endif %}</span>
+    <form method="post" action="{% url 'combat:quitter' %}">
+      {% csrf_token %}
+      <button class="btn btn-dark rounded-pill" type="submit">Nouveau combat</button>
+    </form>
+  </div>
+{% endif %}
 
 <div class="row g-3 arene p-3 mb-3">
   <div class="col-md-6">{% include 'combat/_combattant.html' with pokemon=etat.pokemon_joueur classe_sprite='sprite-joueur' %}</div>

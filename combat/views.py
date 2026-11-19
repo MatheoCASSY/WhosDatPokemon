@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
 
 from .forms import ChoixCombatForm
 from pydantic import ValidationError
@@ -56,3 +57,10 @@ def tour(request: HttpRequest) -> HttpResponse:
             enregistrer_etat(request, etat)
         return redirect('combat:tour')
     return render(request, 'combat/tour.html', {'etat': etat})
+
+
+@login_required
+@require_POST
+def quitter(request: HttpRequest) -> HttpResponse:
+    request.session.pop(CLE_SESSION, None)
+    return redirect('combat:choix')
