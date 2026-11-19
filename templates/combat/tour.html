@@ -11,10 +11,56 @@
   <div class="col-md-6">{% include 'combat/_combattant.html' with pokemon=etat.pokemon_adversaire classe_sprite='' %}</div>
 </div>
 
+{% if not etat.termine %}
+<div class="row g-3 mb-3">
+  {% if not etat.doit_remplacer %}
+  <div class="col-lg-7">
+    <div class="card carte p-3 h-100">
+      <h2 class="h6">Que doit faire {{ etat.pokemon_joueur.nom }} ?</h2>
+      <div class="row g-2">
+        {% for attaque in etat.pokemon_joueur.attaques %}
+          <div class="col-6">
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="type" value="attaque">
+              <input type="hidden" name="index" value="{{ forloop.counter0 }}">
+              <button class="btn w-100 text-white bouton-attaque type-{{ attaque.type }}" type="submit">
+                <span class="fw-bold d-block">{{ attaque.nom }}</span>
+                <span class="small">{{ attaque.puissance|default:'—' }} puiss. · {{ attaque.precision|default:'—' }} préc.</span>
+              </button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+  <div class="{% if etat.doit_remplacer %}col-12{% else %}col-lg-5{% endif %}">
+    <div class="card carte p-3 h-100">
+      <h2 class="h6">{% if etat.doit_remplacer %}{{ etat.pokemon_joueur.nom }} est K.O. : choisis le remplaçant{% else %}Changer de Pokémon{% endif %}</h2>
+      <div class="d-flex flex-wrap gap-2">
+        {% for pokemon in etat.joueur %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="type" value="changement">
+            <input type="hidden" name="index" value="{{ forloop.counter0 }}">
+            <button class="btn btn-light border text-start bouton-equipier" type="submit" {% if pokemon.est_ko or forloop.counter0 == etat.actif_joueur %}disabled{% endif %}>
+              <img src="{{ pokemon.sprite_url }}" alt="" width="40" height="40">
+              <span class="small fw-semibold">{{ pokemon.nom }}</span>
+              <span class="small text-body-secondary">{{ pokemon.pv }}/{{ pokemon.pv_max }}</span>
+            </button>
+          </form>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
 <div class="card carte p-3">
   <h2 class="h6">Journal</h2>
-  <ol class="small mb-0 journal">
-    {% for ligne in etat.journal %}<li>{{ ligne }}</li>{% endfor %}
+  <ol class="small mb-0 journal" reversed>
+    {% for ligne in etat.journal reversed %}<li>{{ ligne }}</li>{% endfor %}
   </ol>
 </div>
 {% endblock %}

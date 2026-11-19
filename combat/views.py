@@ -1,12 +1,15 @@
 import random
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 
 from .forms import ChoixCombatForm
-from .moteur import EtatCombat
-from .preparation import combattants_equipe, equipe_aleatoire
+from pydantic import ValidationError
+
+from .moteur import Action, ActionInvalide, EtatCombat, jouer_tour
+from .preparation import charger_table, combattants_equipe, equipe_aleatoire
 
 CLE_SESSION = 'combat'
 
@@ -43,4 +46,13 @@ def tour(request: HttpRequest) -> HttpResponse:
     etat = lire_etat(request)
     if etat is None:
         return redirect('combat:choix')
+    if request.method == 'POST':
+        try:
+            action = Action(type=request.POST.get('type', ''), index=request.POST.get('index', -1))
+            jouer_tour(etat, action, charger_table(), random.Random())
+        except (ValidationError, ActionInvalide) as erreur:
+            messages.error(request, str(erreur) if isinstance(erreur, ActionInvalide) else 'Action invalide.')
+        else:
+            enregistrer_etat(request, etat)
+        return redirect('combat:tour')
     return render(request, 'combat/tour.html', {'etat': etat})
