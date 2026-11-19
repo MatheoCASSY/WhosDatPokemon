@@ -27,6 +27,7 @@
           <li class="nav-item"><a class="nav-link {% if vue == 'pokedex:talents' %}active{% endif %}" href="{% url 'pokedex:talents' %}">Talents</a></li>
           {% if user.is_authenticated %}
           <li class="nav-item"><a class="nav-link {% if request.resolver_match.app_name == 'equipes' %}active{% endif %}" href="{% url 'equipes:liste' %}">Mes équipes</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.app_name == 'combat' %}active{% endif %}" href="{% url 'combat:choix' %}">Combat</a></li>
           {% endif %}
           {% endwith %}
         </ul>

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block titre %}Combat{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">{{ etat.nom_equipe_joueur }} <span class="text-body-secondary">contre</span> {{ etat.nom_equipe_adversaire }}</h1>
+  <span class="badge text-bg-dark">Tour {{ etat.tour }}</span>
+</div>
+
+<div class="row g-3 arene p-3 mb-3">
+  <div class="col-md-6">{% include 'combat/_combattant.html' with pokemon=etat.pokemon_joueur classe_sprite='sprite-joueur' %}</div>
+  <div class="col-md-6">{% include 'combat/_combattant.html' with pokemon=etat.pokemon_adversaire classe_sprite='' %}</div>
+</div>
+
+<div class="card carte p-3">
+  <h2 class="h6">Journal</h2>
+  <ol class="small mb-0 journal">
+    {% for ligne in etat.journal %}<li>{{ ligne }}</li>{% endfor %}
+  </ol>
+</div>
+{% endblock %}

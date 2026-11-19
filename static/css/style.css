@@ -145,3 +145,30 @@ body {
 .efficace { background: #c8f0c0 !important; }
 .peu-efficace { background: #f8d0c8 !important; }
 .sans-effet { background: #444 !important; color: #fff; }
+
+.arene {
+  border-radius: 1rem;
+  background: linear-gradient(#bfe3ff 0 55%, #9bd47a 55% 100%);
+}
+
+.combattant img {
+  object-fit: contain;
+}
+
+.sprite-joueur {
+  transform: scaleX(-1);
+}
+
+.combattant.ko img {
+  filter: grayscale(1);
+  opacity: .4;
+}
+
+.barre-pv {
+  height: .8rem;
+}
+
+.journal {
+  max-height: 14rem;
+  overflow-y: auto;
+}

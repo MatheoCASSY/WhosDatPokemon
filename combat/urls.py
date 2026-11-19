@@ -1,5 +1,10 @@
 from django.urls import path
 
+from . import views
+
 app_name = 'combat'
 
-urlpatterns: list = []
+urlpatterns = [
+    path('', views.choix, name='choix'),
+    path('tour/', views.tour, name='tour'),
+]

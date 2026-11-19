@@ -1,0 +1,11 @@
+<div class="card carte p-3 h-100 combattant {% if pokemon.est_ko %}ko{% endif %}">
+  <div class="d-flex justify-content-between align-items-baseline">
+    <span class="fw-bold">{{ pokemon.nom }}</span>
+    <span class="small text-body-secondary">niv. {{ pokemon.niveau }}</span>
+  </div>
+  <div class="progress barre-pv my-2" role="progressbar" aria-label="PV" aria-valuenow="{{ pokemon.pv }}" aria-valuemin="0" aria-valuemax="{{ pokemon.pv_max }}">
+    <div class="progress-bar {% if pokemon.pourcentage_pv > 50 %}bg-success{% elif pokemon.pourcentage_pv > 20 %}bg-warning{% else %}bg-danger{% endif %}" style="width: {{ pokemon.pourcentage_pv }}%"></div>
+  </div>
+  <div class="small text-end">{{ pokemon.pv }} / {{ pokemon.pv_max }} PV</div>
+  <img src="{{ pokemon.sprite_url }}" alt="{{ pokemon.nom }}" class="mx-auto {{ classe_sprite }}" width="200" height="200">
+</div>
