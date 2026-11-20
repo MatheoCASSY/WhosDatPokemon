@@ -1,4 +1,7 @@
+from io import StringIO
+
 from django.core.exceptions import ValidationError
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
@@ -62,3 +65,19 @@ class EquipesTests(TestCase):
         self.assertEqual(self.client.get(reverse('equipes:detail', args=[self.equipe.pk])).status_code, 404)
         reponse = self.client.post(reverse('equipes:ajouter_membre', args=[25]), {'equipe': self.equipe.pk})
         self.assertEqual(reponse.status_code, 404)
+
+
+class SeedTests(TestCase):
+    def test_seed_idempotent(self) -> None:
+        call_command('seed', stdout=StringIO())
+        call_command('seed', stdout=StringIO())
+        self.assertEqual(Pokemon.objects.count(), 386)
+        self.assertEqual(Utilisateur.objects.count(), 3)
+        self.assertEqual(MembreEquipe.objects.count(), 10)
+        self.assertTrue(Utilisateur.objects.get(username='chen').est_admin)
+
+    def test_seed_reset(self) -> None:
+        call_command('seed', stdout=StringIO())
+        Equipe.objects.filter(dresseur__username='sacha').delete()
+        call_command('seed', '--reset', stdout=StringIO())
+        self.assertEqual(Equipe.objects.filter(dresseur__username='sacha').count(), 1)
