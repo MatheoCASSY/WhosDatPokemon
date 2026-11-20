@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block titre %}Combat{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">{{ etat.nom_equipe_joueur }} <span class="text-body-secondary">contre</span> {{ etat.nom_equipe_adversaire }}</h1>
+  <div class="d-flex align-items-center gap-2">
+    <span class="badge text-bg-dark">Tour {{ etat.tour }}</span>
+    {% if not etat.termine %}
+      <form method="post" action="{% url 'combat:quitter' %}" onsubmit="return confirm('Abandonner le combat ?');">
+        {% csrf_token %}
+        <button class="btn btn-sm btn-outline-secondary rounded-pill" type="submit">Abandonner</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if etat.termine %}
+  <div class="alert {% if etat.gagnant == 'joueur' %}alert-success{% else %}alert-danger{% endif %} d-flex justify-content-between align-items-center">
+    <span class="fs-5 fw-bold">{% if etat.gagnant == 'joueur' %}Victoire ! {{ etat.nom_equipe_joueur }} remporte le combat.{% else %}Défaite… {{ etat.nom_equipe_adversaire }} remporte le combat.{% endif %}</span>
+    <form method="post" action="{% url 'combat:quitter' %}">
+      {% csrf_token %}
+      <button class="btn btn-dark rounded-pill" type="submit">Nouveau combat</button>
+    </form>
+  </div>
+{% endif %}
+
+<div class="row g-3 arene p-3 mb-3">
+  <div class="col-md-6">{% include 'combat/_combattant.html' with pokemon=etat.pokemon_joueur classe_sprite='sprite-joueur' %}</div>
+  <div class="col-md-6">{% include 'combat/_combattant.html' with pokemon=etat.pokemon_adversaire classe_sprite='' %}</div>
+</div>
+
+{% if not etat.termine %}
+<div class="row g-3 mb-3">
+  {% if not etat.doit_remplacer %}
+  <div class="col-lg-7">
+    <div class="card carte p-3 h-100">
+      <h2 class="h6">Que doit faire {{ etat.pokemon_joueur.nom }} ?</h2>
+      <div class="row g-2">
+        {% for attaque in etat.pokemon_joueur.attaques %}
+          <div class="col-6">
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="type" value="attaque">
+              <input type="hidden" name="index" value="{{ forloop.counter0 }}">
+              <button class="btn w-100 text-white bouton-attaque type-{{ attaque.type }}" type="submit">
+                <span class="fw-bold d-block">{{ attaque.nom }}</span>
+                <span class="small">{{ attaque.puissance|default:'—' }} puiss. · {{ attaque.precision|default:'—' }} préc.</span>
+              </button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+  <div class="{% if etat.doit_remplacer %}col-12{% else %}col-lg-5{% endif %}">
+    <div class="card carte p-3 h-100">
+      <h2 class="h6">{% if etat.doit_remplacer %}{{ etat.pokemon_joueur.nom }} est K.O. : choisis le remplaçant{% else %}Changer de Pokémon{% endif %}</h2>
+      <div class="d-flex flex-wrap gap-2">
+        {% for pokemon in etat.joueur %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="type" value="changement">
+            <input type="hidden" name="index" value="{{ forloop.counter0 }}">
+            <button class="btn btn-light border text-start bouton-equipier" type="submit" {% if pokemon.est_ko or forloop.counter0 == etat.actif_joueur %}disabled{% endif %}>
+              <img src="{{ pokemon.sprite_url }}" alt="" width="40" height="40">
+              <span class="small fw-semibold">{{ pokemon.nom }}</span>
+              <span class="small text-body-secondary">{{ pokemon.pv }}/{{ pokemon.pv_max }}</span>
+            </button>
+          </form>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card carte p-3">
+  <h2 class="h6">Journal</h2>
+  <ol class="small mb-0 journal" reversed>
+    {% for ligne in etat.journal reversed %}<li>{{ ligne }}</li>{% endfor %}
+  </ol>
+</div>
+{% endblock %}

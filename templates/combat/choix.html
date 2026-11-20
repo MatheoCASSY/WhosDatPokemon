@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block titre %}Combat{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Combat</h1>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card carte p-4">
+      {% if form.fields.equipe.queryset.exists %}
+        <form method="post" novalidate>
+          {% include '_formulaire.html' %}
+          <button class="btn btn-danger w-100 rounded-pill" type="submit">Lancer le combat</button>
+        </form>
+      {% else %}
+        <p class="mb-0">Il te faut une équipe avec au moins un Pokémon. <a href="{% url 'equipes:liste' %}">Crée ton équipe</a>.</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card carte p-4">
+      <h2 class="h5">Règles</h2>
+      <ul class="small mb-0">
+        <li>Chaque tour, choisis une attaque ou change de Pokémon.</li>
+        <li>Le plus rapide attaque en premier ; un changement passe toujours avant.</li>
+        <li>Dégâts selon le niveau, les stats, la puissance, le STAB (×1,5) et les types (×0 à ×4).</li>
+        <li>L'IA choisit l'attaque qui fait le plus de dégâts.</li>
+        <li>Le combat se termine quand une équipe n'a plus de Pokémon debout.</li>
+      </ul>
+      {% if combat_en_cours and not combat_en_cours.termine %}
+        <a class="btn btn-outline-danger rounded-pill mt-3" href="{% url 'combat:tour' %}">Reprendre le combat en cours</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

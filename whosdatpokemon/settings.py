@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'pokedex',
     'comptes',
     'equipes',
+    'combat',
 ]
 
 MIDDLEWARE = [
