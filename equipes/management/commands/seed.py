@@ -20,7 +20,13 @@ COMPTES = {
 class Command(BaseCommand):
     help = 'Remplit la base : pokédex depuis la fixture, comptes et équipes de démonstration.'
 
+    def add_arguments(self, parser) -> None:
+        parser.add_argument('--reset', action='store_true', help='Supprime puis recrée les comptes de démonstration.')
+
     def handle(self, *args, **options) -> None:
+        if options['reset']:
+            supprimes, _ = Utilisateur.objects.filter(username__in=COMPTES).delete()
+            self.stdout.write(f'Données de démonstration supprimées ({supprimes} objets).')
         if Pokemon.objects.exists():
             self.stdout.write('Pokédex déjà présent.')
         else:
