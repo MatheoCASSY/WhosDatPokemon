@@ -71,12 +71,29 @@ TEMPLATES = [
 WSGI_APPLICATION = 'whosdatpokemon.wsgi.application'
 
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+if MODE_DEV:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / os.environ.get('DEV_DB_NAME', 'db.sqlite3'),
+        }
     }
-}
+else:
+    import pymysql
+
+    pymysql.install_as_MySQLdb()
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'HOST': os.environ['PROD_DB_HOST'],
+            'PORT': os.environ.get('PROD_DB_PORT', '3306'),
+            'NAME': os.environ['PROD_DB_NAME'],
+            'USER': os.environ['PROD_DB_USER'],
+            'PASSWORD': os.environ['PROD_DB_PASSWORD'],
+            'OPTIONS': {'charset': 'utf8mb4'},
+            'CONN_MAX_AGE': 60,
+        }
+    }
 
 
 AUTH_USER_MODEL = 'comptes.Utilisateur'
