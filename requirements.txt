@@ -2,3 +2,7 @@ Django>=6.1,<6.2
 requests>=2.32
 pydantic>=2.9
 bcrypt>=4.2
+python-dotenv>=1.0
+PyMySQL>=1.1
+whitenoise>=6.7
+gunicorn>=23.0
