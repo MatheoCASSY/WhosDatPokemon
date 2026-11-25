@@ -1,0 +1,23 @@
+[Unit]
+Description=WhosDatPokemon (Django + Gunicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=whosdatpokemon
+Group=whosdatpokemon
+WorkingDirectory=/opt/whosdatpokemon/app
+EnvironmentFile=/etc/whosdatpokemon/env
+ExecStartPre=/opt/whosdatpokemon/app/deploy/demarrage.sh
+ExecStart=/opt/whosdatpokemon/venv/bin/gunicorn whosdatpokemon.wsgi:application --bind 127.0.0.1:8000 --workers 1 --threads 4 --access-logfile -
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=300
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

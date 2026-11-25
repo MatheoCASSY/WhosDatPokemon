@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      MODE_DEV: "true"
+      ALLOWED_HOSTS: "localhost,127.0.0.1,0.0.0.0"
+      DEV_DB_NAME: "donnees/db.sqlite3"
+    volumes:
+      - .:/app
+      - donnees:/app/donnees
+
+volumes:
+  donnees:
