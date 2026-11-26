@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 700" width="1150" height="700" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+<rect width="1150" height="700" fill="#ffffff"/>
+<path d="M320,113 L252,113" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#f)"/>
+<text x="286" y="106" text-anchor="middle" font-size="11.5" fill="#444">type</text>
+<path d="M720,40 L720,22 L140,22 L140,38" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#f)"/>
+<text x="430" y="16" text-anchor="middle" font-size="11.5" fill="#444">type1, type2</text>
+<path d="M610,143 L542,143" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#f)" marker-start="url(#f)"/>
+<text x="576" y="136" text-anchor="middle" font-size="11.5" fill="#444">N–N</text>
+<path d="M900,96 L832,96" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#f)" marker-start="url(#f)"/>
+<text x="866" y="89" text-anchor="middle" font-size="11.5" fill="#444">N–N</text>
+<path d="M80,208 C80,250 160,250 160,210" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#f)"/>
+<text x="120" y="262" text-anchor="middle" font-size="11.5" fill="#444">efficacités entre types</text>
+<path d="M250,430 L318,430" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#f)"/>
+<text x="284" y="423" text-anchor="middle" font-size="11.5" fill="#444">cree_par</text>
+<path d="M250,470 L318,470" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#f)"/>
+<text x="284" y="463" text-anchor="middle" font-size="11.5" fill="#444">utilise_par</text>
+<path d="M610,445 L542,445" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#f)"/>
+<text x="576" y="438" text-anchor="middle" font-size="11.5" fill="#444">dresseur</text>
+<path d="M900,445 L832,445" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#f)"/>
+<text x="866" y="438" text-anchor="middle" font-size="11.5" fill="#444">equipe</text>
+<path d="M990,380 L990,345 L760,345 L760,273" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#f)"/>
+<text x="875" y="339" text-anchor="middle" font-size="11.5" fill="#444">pokemon</text>
+<path d="M1080,380 L1080,147" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#f)"/>
+<text x="1086" y="250" text-anchor="start" font-size="11.5" fill="#444">talent</text>
+<path d="M950,380 L950,362 L430,362 L430,231" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#f)"/>
+<text x="690" y="356" text-anchor="middle" font-size="11.5" fill="#444">attaque1..4</text>
+<rect x="30" y="40" width="220" height="168" rx="8" fill="#ffffff" stroke="#e3350d" stroke-width="1.6"/>
+<path d="M30,70 L30,48 Q30,40 38,40 L242,40 Q250,40 250,48 L250,70 z" fill="#e3350d"/>
+<text x="42" y="60" fill="#fff" font-weight="700" font-size="14">Type</text>
+<text x="240" y="60" fill="#fff" font-size="11" text-anchor="end" opacity=".85">pokedex</text>
+<text x="42" y="90" font-weight="700">id</text>
+<text x="42" y="111">nom</text>
+<text x="42" y="132">code</text>
+<text x="42" y="153">double_vers ⟲ Type</text>
+<text x="42" y="174">moitie_vers ⟲ Type</text>
+<text x="42" y="195">aucun_vers ⟲ Type</text>
+<rect x="320" y="40" width="220" height="189" rx="8" fill="#ffffff" stroke="#e3350d" stroke-width="1.6"/>
+<path d="M320,70 L320,48 Q320,40 328,40 L532,40 Q540,40 540,48 L540,70 z" fill="#e3350d"/>
+<text x="332" y="60" fill="#fff" font-weight="700" font-size="14">Attaque</text>
+<text x="530" y="60" fill="#fff" font-size="11" text-anchor="end" opacity=".85">pokedex</text>
+<text x="332" y="90" font-weight="700">id</text>
+<text x="332" y="111">nom</text>
+<text x="332" y="132">type → Type</text>
+<text x="332" y="153">categorie</text>
+<text x="332" y="174">puissance</text>
+<text x="332" y="195">precision</text>
+<text x="332" y="216">pp</text>
+<rect x="610" y="40" width="220" height="231" rx="8" fill="#ffffff" stroke="#e3350d" stroke-width="1.6"/>
+<path d="M610,70 L610,48 Q610,40 618,40 L822,40 Q830,40 830,48 L830,70 z" fill="#e3350d"/>
+<text x="622" y="60" fill="#fff" font-weight="700" font-size="14">Pokemon</text>
+<text x="820" y="60" fill="#fff" font-size="11" text-anchor="end" opacity=".85">pokedex</text>
+<text x="622" y="90" font-weight="700">id (n° pokédex)</text>
+<text x="622" y="111">nom</text>
+<text x="622" y="132">sprite_url</text>
+<text x="622" y="153">taille · poids</text>
+<text x="622" y="174">type1 · type2 → Type</text>
+<text x="622" y="195">pv · attaque · defense</text>
+<text x="622" y="216">att_spe · def_spe · vitesse</text>
+<text x="622" y="237">talents ⇄ Talent</text>
+<text x="622" y="258">attaques ⇄ Attaque</text>
+<rect x="900" y="40" width="220" height="105" rx="8" fill="#ffffff" stroke="#e3350d" stroke-width="1.6"/>
+<path d="M900,70 L900,48 Q900,40 908,40 L1112,40 Q1120,40 1120,48 L1120,70 z" fill="#e3350d"/>
+<text x="912" y="60" fill="#fff" font-weight="700" font-size="14">Talent</text>
+<text x="1110" y="60" fill="#fff" font-size="11" text-anchor="end" opacity=".85">pokedex</text>
+<text x="912" y="90" font-weight="700">id</text>
+<text x="912" y="111">nom</text>
+<text x="912" y="132">description</text>
+<rect x="30" y="380" width="220" height="168" rx="8" fill="#ffffff" stroke="#3b5bdb" stroke-width="1.6"/>
+<path d="M30,410 L30,388 Q30,380 38,380 L242,380 Q250,380 250,388 L250,410 z" fill="#3b5bdb"/>
+<text x="42" y="400" fill="#fff" font-weight="700" font-size="14">CodeInvitation</text>
+<text x="240" y="400" fill="#fff" font-size="11" text-anchor="end" opacity=".85">comptes</text>
+<text x="42" y="430" font-weight="700">id</text>
+<text x="42" y="451">code (8 car., unique)</text>
+<text x="42" y="472">cree_par → Utilisateur</text>
+<text x="42" y="493">cree_le</text>
+<text x="42" y="514">utilise_par → Utilisateur</text>
+<text x="42" y="535">utilise_le</text>
+<rect x="320" y="380" width="220" height="147" rx="8" fill="#ffffff" stroke="#3b5bdb" stroke-width="1.6"/>
+<path d="M320,410 L320,388 Q320,380 328,380 L532,380 Q540,380 540,388 L540,410 z" fill="#3b5bdb"/>
+<text x="332" y="400" fill="#fff" font-weight="700" font-size="14">Utilisateur</text>
+<text x="530" y="400" fill="#fff" font-size="11" text-anchor="end" opacity=".85">comptes</text>
+<text x="332" y="430" font-weight="700">id</text>
+<text x="332" y="451">username</text>
+<text x="332" y="472">password (bcrypt)</text>
+<text x="332" y="493">role : admin | dresseur</text>
+<text x="332" y="514">date_joined · last_login</text>
+<rect x="610" y="380" width="220" height="126" rx="8" fill="#ffffff" stroke="#2b8a3e" stroke-width="1.6"/>
+<path d="M610,410 L610,388 Q610,380 618,380 L822,380 Q830,380 830,388 L830,410 z" fill="#2b8a3e"/>
+<text x="622" y="400" fill="#fff" font-weight="700" font-size="14">Equipe</text>
+<text x="820" y="400" fill="#fff" font-size="11" text-anchor="end" opacity=".85">equipes</text>
+<text x="622" y="430" font-weight="700">id</text>
+<text x="622" y="451">nom</text>
+<text x="622" y="472">dresseur → Utilisateur</text>
+<text x="622" y="493">creee_le</text>
+<rect x="900" y="380" width="220" height="210" rx="8" fill="#ffffff" stroke="#2b8a3e" stroke-width="1.6"/>
+<path d="M900,410 L900,388 Q900,380 908,380 L1112,380 Q1120,380 1120,388 L1120,410 z" fill="#2b8a3e"/>
+<text x="912" y="400" fill="#fff" font-weight="700" font-size="14">MembreEquipe</text>
+<text x="1110" y="400" fill="#fff" font-size="11" text-anchor="end" opacity=".85">equipes</text>
+<text x="912" y="430" font-weight="700">id</text>
+<text x="912" y="451">equipe → Equipe</text>
+<text x="912" y="472">pokemon → Pokemon</text>
+<text x="912" y="493">surnom · niveau</text>
+<text x="912" y="514">talent → Talent</text>
+<text x="912" y="535">attaque1..4 → Attaque</text>
+<text x="912" y="556">iv_pv … iv_vitesse (0-31)</text>
+<text x="912" y="577">ev_pv … ev_vitesse (0-252)</text>
+<g font-size="12" fill="#444">
+<text x="30" y="672">→ clé étrangère   ⇄ / ↔ relation plusieurs-à-plusieurs   ⟲ relation d'un type vers d'autres types</text>
+<rect x="780" y="660" width="14" height="14" rx="3" fill="#e3350d"/><text x="800" y="672">app pokedex</text>
+<rect x="900" y="660" width="14" height="14" rx="3" fill="#3b5bdb"/><text x="920" y="672">app comptes</text>
+<rect x="1020" y="660" width="14" height="14" rx="3" fill="#2b8a3e"/><text x="1040" y="672">app equipes</text>
+</g></svg>
