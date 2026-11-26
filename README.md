@@ -67,6 +67,10 @@ Le conteneur applique les migrations, lance le seed puis démarre le serveur sur
 | Gestion d'un Pokémon de l'équipe : surnom, niveau, talent, 4 attaques, IV et EV, stats calculées | `/equipes/membre/<id>/` |
 | Combat | `/combat/` |
 
+### Modèle de données
+
+![Modèle de données](docs/schemas/modele-donnees.svg)
+
 ### Choix réalisés
 
 - **Données** : la commande `python manage.py import_pokeapi` interroge PokéAPI une seule fois (types, 76 talents, 354 attaques, 386 Pokémon, noms en français) et enregistre tout en base. Le site ne fait ensuite plus aucun appel réseau. Le résultat est fourni dans `pokedex/fixtures/pokedex.json`, chargé par le seed.
@@ -78,6 +82,8 @@ Le conteneur applique les migrations, lance le seed puis démarre le serveur sur
   - Dégâts = formule de la 3ᵉ génération : niveau, attaque / défense (physique) ou attaque spé. / défense spé. (spéciale), puissance, STAB ×1,5, efficacité des types (×0 à ×4), variation aléatoire de 85 à 100 %, précision de l'attaque.
   - L'IA joue l'attaque qui fait le plus de dégâts attendus ; son équipe est tirée au hasard (5 Pokémon niveau 50) ou est une autre équipe du joueur.
   - Un Pokémon K.O. doit être remplacé ; le combat s'arrête quand une équipe n'a plus de Pokémon debout.
+  ![Déroulement d'un tour de combat](docs/schemas/combat-tour.svg)
+
 - **Non réalisé** : objets et effets secondaires des attaques (statut, altération des stats).
 
 ### Comptes de démonstration
@@ -122,12 +128,7 @@ python -c "import secrets; print(secrets.token_urlsafe(50))"
 
 ## Déploiement
 
-```
-Internet ── HTTPS ──> Cloudflare ── tunnel ──> conteneur LXC (cloudflared → Gunicorn 127.0.0.1:8000)
-                                                        │ réseau interne
-                                                        ▼
-                                                   MariaDB
-```
+![Architecture de production et de développement](docs/schemas/architecture.svg)
 
 - Le site tourne dans un conteneur LXC Debian, sans port ouvert : Cloudflare Tunnel l'expose en HTTPS.
 - Le site et la base communiquent uniquement par le réseau interne ; l'utilisateur MariaDB n'est autorisé que depuis l'adresse du conteneur.

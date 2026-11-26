@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="600" fill="#ffffff"/>
+
+  <text x="20" y="30" font-size="18" font-weight="700" fill="#e3350d">Production</text>
+
+  <rect x="20" y="90" width="150" height="60" rx="10" fill="#eef3ff" stroke="#3b5bdb"/>
+  <text x="95" y="115" text-anchor="middle" font-weight="700">Visiteur</text>
+  <text x="95" y="135" text-anchor="middle" font-size="12" fill="#555">navigateur</text>
+
+  <rect x="220" y="90" width="170" height="60" rx="10" fill="#fff4e6" stroke="#f08c00"/>
+  <text x="305" y="115" text-anchor="middle" font-weight="700">Cloudflare</text>
+  <text x="305" y="135" text-anchor="middle" font-size="12" fill="#555">HTTPS · DNS · tunnel</text>
+
+  <rect x="220" y="230" width="170" height="60" rx="10" fill="#f1f3f5" stroke="#495057"/>
+  <text x="305" y="255" text-anchor="middle" font-weight="700">GitHub</text>
+  <text x="305" y="275" text-anchor="middle" font-size="12" fill="#555">branche main</text>
+
+  <rect x="440" y="45" width="540" height="310" rx="14" fill="none" stroke="#868e96" stroke-dasharray="6 5"/>
+  <text x="456" y="68" font-size="13" font-weight="700" fill="#495057">Serveur Proxmox · réseau interne</text>
+
+  <rect x="460" y="85" width="260" height="255" rx="12" fill="#fff5f3" stroke="#e3350d"/>
+  <text x="590" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#b32a0a">Conteneur LXC whosdatpokemon</text>
+
+  <rect x="480" y="118" width="220" height="40" rx="8" fill="#ffffff" stroke="#333"/>
+  <text x="590" y="143" text-anchor="middle">cloudflared</text>
+
+  <rect x="480" y="188" width="220" height="54" rx="8" fill="#ffffff" stroke="#333"/>
+  <text x="590" y="210" text-anchor="middle" font-weight="700">Gunicorn · Django</text>
+  <text x="590" y="229" text-anchor="middle" font-size="12" fill="#555">WhiteNoise (fichiers statiques)</text>
+
+  <rect x="480" y="272" width="220" height="54" rx="8" fill="#ffffff" stroke="#333"/>
+  <text x="590" y="294" text-anchor="middle">systemd : demarrage.sh</text>
+  <text x="590" y="313" text-anchor="middle" font-size="12" fill="#555">fetch · migrate · seed · collectstatic</text>
+
+  <rect x="760" y="170" width="200" height="90" rx="12" fill="#f3f0ff" stroke="#7048e8"/>
+  <text x="860" y="198" text-anchor="middle" font-size="13" font-weight="700" fill="#5f3dc4">Conteneur MariaDB</text>
+  <text x="860" y="222" text-anchor="middle">base whosdatpokemon</text>
+  <text x="860" y="242" text-anchor="middle" font-size="12" fill="#555">+ phpMyAdmin</text>
+
+  <line x1="170" y1="120" x2="218" y2="120" stroke="#333" stroke-width="1.6" marker-end="url(#fleche)"/>
+  <text x="194" y="110" text-anchor="middle" font-size="12" fill="#555">HTTPS</text>
+
+  <path d="M390,120 L440,120 L440,138 L478,138" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#fleche)"/>
+  <text x="305" y="172" text-anchor="middle" font-size="12" fill="#555">tunnel chiffré</text>
+  <text x="305" y="187" text-anchor="middle" font-size="12" fill="#555">(connexion sortante)</text>
+
+  <line x1="590" y1="158" x2="590" y2="186" stroke="#333" stroke-width="1.6" marker-end="url(#fleche)"/>
+  <text x="598" y="177" font-size="11" fill="#555">127.0.0.1:8000</text>
+
+  <line x1="590" y1="272" x2="590" y2="244" stroke="#333" stroke-width="1.6" marker-end="url(#fleche)"/>
+  <text x="598" y="262" font-size="11" fill="#555">lance</text>
+
+  <path d="M700,215 L758,215" fill="none" stroke="#7048e8" stroke-width="1.6" marker-end="url(#fleche)"/>
+  <text x="729" y="207" text-anchor="middle" font-size="11" fill="#5f3dc4">SQL</text>
+  <text x="729" y="233" text-anchor="middle" font-size="11" fill="#5f3dc4">3306</text>
+
+  <path d="M390,260 L430,260 L430,299 L478,299" fill="none" stroke="#333" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#fleche)"/>
+  <text x="305" y="312" text-anchor="middle" font-size="12" fill="#555">git fetch au démarrage</text>
+  <text x="305" y="327" text-anchor="middle" font-size="12" fill="#555">(clé de déploiement)</text>
+
+  <line x1="20" y1="385" x2="980" y2="385" stroke="#dee2e6"/>
+
+  <text x="20" y="420" font-size="18" font-weight="700" fill="#e3350d">Développement</text>
+
+  <rect x="20" y="445" width="210" height="60" rx="10" fill="#eef3ff" stroke="#3b5bdb"/>
+  <text x="125" y="470" text-anchor="middle" font-weight="700">docker compose up</text>
+  <text x="125" y="490" text-anchor="middle" font-size="12" fill="#555">ou venv + runserver</text>
+
+  <rect x="290" y="445" width="200" height="60" rx="10" fill="#ffffff" stroke="#333"/>
+  <text x="390" y="470" text-anchor="middle" font-weight="700">Django</text>
+  <text x="390" y="490" text-anchor="middle" font-size="12" fill="#555">MODE_DEV=true · :8000</text>
+
+  <rect x="550" y="445" width="160" height="60" rx="10" fill="#f3f0ff" stroke="#7048e8"/>
+  <text x="630" y="470" text-anchor="middle" font-weight="700">SQLite</text>
+  <text x="630" y="490" text-anchor="middle" font-size="12" fill="#555">db.sqlite3</text>
+
+  <line x1="230" y1="475" x2="288" y2="475" stroke="#333" stroke-width="1.6" marker-end="url(#fleche)"/>
+  <line x1="490" y1="475" x2="548" y2="475" stroke="#333" stroke-width="1.6" marker-end="url(#fleche)"/>
+
+  <rect x="20" y="530" width="960" height="50" rx="10" fill="#f8f9fa" stroke="#ced4da"/>
+  <text x="40" y="560" font-size="13"><tspan font-weight="700">Données :</tspan> PokéAPI → <tspan font-family="Consolas, monospace">import_pokeapi</tspan> (une fois, validé par Pydantic) → <tspan font-family="Consolas, monospace">pokedex/fixtures/pokedex.json</tspan> → <tspan font-family="Consolas, monospace">seed</tspan> → base (dev ou prod)</text>
+</svg>
