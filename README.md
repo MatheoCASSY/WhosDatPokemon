@@ -99,3 +99,50 @@ python manage.py test
 ```
 
 Les tests couvrent les schémas PokéAPI, les pages, les comptes (bcrypt, codes d'invitation, limite de tentatives), les équipes (stats, limite de 5, EV) et le moteur de combat.
+
+## Configuration (`.env`)
+
+Copier `.env.example` en `.env` :
+
+| Variable | Rôle |
+|---|---|
+| `MODE_DEV` | `true` : développement (debug, SQLite). `false` : production (MariaDB, HTTPS, cookies sécurisés). |
+| `SECRET_KEY` | Clé secrète Django, obligatoire en production. |
+| `ALLOWED_HOSTS` | Noms de domaine autorisés, séparés par des virgules. |
+| `CSRF_TRUSTED_ORIGINS` | Origines HTTPS autorisées (ex. `https://mon-domaine.fr`). |
+| `DEV_DB_NAME` | Fichier SQLite en développement. |
+| `PROD_DB_HOST`, `PROD_DB_PORT`, `PROD_DB_NAME`, `PROD_DB_USER`, `PROD_DB_PASSWORD` | Accès à la base MariaDB de production. |
+| `SEED_MOT_DE_PASSE` | Mot de passe des comptes de démonstration. |
+
+Générer une clé secrète :
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(50))"
+```
+
+## Déploiement
+
+```
+Internet ── HTTPS ──> Cloudflare ── tunnel ──> conteneur LXC (cloudflared → Gunicorn 127.0.0.1:8000)
+                                                        │ réseau interne
+                                                        ▼
+                                                   MariaDB
+```
+
+- Le site tourne dans un conteneur LXC Debian, sans port ouvert : Cloudflare Tunnel l'expose en HTTPS.
+- Le site et la base communiquent uniquement par le réseau interne ; l'utilisateur MariaDB n'est autorisé que depuis l'adresse du conteneur.
+- À chaque démarrage, le service `whosdatpokemon` exécute `deploy/demarrage.sh` : récupération de la dernière version de `main`, installation des dépendances, migrations, seed, fichiers statiques, puis lancement de Gunicorn.
+
+Mise en place :
+
+1. Créer la base : adapter `IP_DU_CONTENEUR` et `MOT_DE_PASSE_BDD` dans `deploy/creer_bdd.sql`, puis l'exécuter sur MariaDB.
+2. Dans le conteneur, en root : `bash deploy/installer_conteneur.sh` (installe Python, Git, cloudflared, crée l'utilisateur système, la clé de déploiement GitHub, le venv et le service).
+3. Créer `/etc/whosdatpokemon/env` (variables ci-dessus, `MODE_DEV=false`) et relancer le script.
+4. Cloudflare Tunnel : `cloudflared tunnel login`, `cloudflared tunnel create whosdatpokemon`, `cloudflared tunnel route dns whosdatpokemon <domaine>`, puis le service `cloudflared` vers `http://127.0.0.1:8000`.
+
+Mettre à jour la production : pousser sur `main` puis `systemctl restart whosdatpokemon`.
+
+## Auteurs
+
+- MatheoCASSY
+- Este98
