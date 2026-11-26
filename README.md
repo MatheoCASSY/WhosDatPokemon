@@ -49,3 +49,53 @@ Le conteneur applique les migrations, lance le seed puis démarre le serveur sur
 | **python-dotenv** | Configuration | Lecture du fichier `.env` (mode dev/prod, accès base, clé secrète). |
 | **WhiteNoise + Gunicorn** | Production | Gunicorn sert l'application, WhiteNoise sert les fichiers statiques : pas de serveur web supplémentaire. |
 | **Docker Compose** | Développement | Lancer le projet sans installer Python. |
+
+## Fonctionnalités
+
+| Page | Adresse |
+|---|---|
+| Pokédex : grille des 386 Pokémon, recherche par nom ou numéro, filtre par type | `/` |
+| Fiche d'un Pokémon : image, types, taille, poids, stats de base, talents, attaques, précédent / suivant, ajout à une équipe | `/pokemon/<numéro>/` |
+| Types et table des efficacités | `/types/` |
+| Attaques : recherche, filtre par type et par catégorie | `/attaques/` |
+| Talents : recherche par nom ou effet | `/talents/` |
+| Inscription (avec code d'invitation), connexion, déconnexion | `/compte/inscription/`, `/compte/connexion/` |
+| Mon compte : informations et équipes | `/compte/` |
+| Codes d'invitation (administrateurs) | `/compte/codes/` |
+| Mes équipes : création, liste | `/equipes/` |
+| Gestion d'une équipe : renommer, retirer un Pokémon, supprimer | `/equipes/<id>/` |
+| Gestion d'un Pokémon de l'équipe : surnom, niveau, talent, 4 attaques, IV et EV, stats calculées | `/equipes/membre/<id>/` |
+| Combat | `/combat/` |
+
+### Choix réalisés
+
+- **Données** : la commande `python manage.py import_pokeapi` interroge PokéAPI une seule fois (types, 76 talents, 354 attaques, 386 Pokémon, noms en français) et enregistre tout en base. Le site ne fait ensuite plus aucun appel réseau. Le résultat est fourni dans `pokedex/fixtures/pokedex.json`, chargé par le seed.
+- **Comptes** : modèle utilisateur personnalisé avec un rôle (`admin` ou `dresseur`). L'inscription exige un **code d'invitation** à usage unique, que seuls les administrateurs peuvent générer. Les mots de passe sont hachés avec bcrypt, la connexion est bloquée 15 minutes après 5 échecs, les sessions Django sont protégées (cookies `HttpOnly`, `Secure` et `SameSite` en production).
+- **Équipes** : 5 Pokémon maximum. À l'ajout, les 4 attaques offensives les plus fortes (en privilégiant le type du Pokémon) sont choisies automatiquement et restent modifiables. Les IV (0 à 31) et EV (0 à 252, 510 au total) se règlent dans la page du Pokémon de l'équipe ; les stats suivent la formule officielle de la 3ᵉ génération (sans nature).
+- **Combat** : joueur contre IA, tour par tour.
+  - À chaque tour, le joueur choisit une attaque ou change de Pokémon.
+  - Le plus rapide attaque en premier ; un changement passe toujours avant l'attaque adverse.
+  - Dégâts = formule de la 3ᵉ génération : niveau, attaque / défense (physique) ou attaque spé. / défense spé. (spéciale), puissance, STAB ×1,5, efficacité des types (×0 à ×4), variation aléatoire de 85 à 100 %, précision de l'attaque.
+  - L'IA joue l'attaque qui fait le plus de dégâts attendus ; son équipe est tirée au hasard (5 Pokémon niveau 50) ou est une autre équipe du joueur.
+  - Un Pokémon K.O. doit être remplacé ; le combat s'arrête quand une équipe n'a plus de Pokémon debout.
+- **Non réalisé** : objets et effets secondaires des attaques (statut, altération des stats).
+
+### Comptes de démonstration
+
+Créés par `python manage.py seed` (mot de passe `Pokedex2026!` en développement, valeur de `SEED_MOT_DE_PASSE` sinon) :
+
+| Pseudo | Rôle | Équipe |
+|---|---|---|
+| `chen` | Administrateur | — |
+| `sacha` | Dresseur | Pikachu, Dracaufeu, Lokhlass, Ronflex, Florizarre |
+| `ondine` | Dresseur | Staross, Léviator, Akwakwak, Aquali, Maraiste |
+
+Le seed affiche aussi un code d'invitation libre pour tester l'inscription. `python manage.py seed --reset` recrée ces comptes.
+
+## Tests
+
+```bash
+python manage.py test
+```
+
+Les tests couvrent les schémas PokéAPI, les pages, les comptes (bcrypt, codes d'invitation, limite de tentatives), les équipes (stats, limite de 5, EV) et le moteur de combat.
