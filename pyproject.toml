@@ -1,0 +1,32 @@
+# Configuration des outils de développement
+
+[tool.coverage.run]
+source = ["pokedex", "comptes", "equipes", "combat", "whosdatpokemon"]
+branch = true
+omit = [
+    "*/migrations/*",
+    "*/tests.py",
+    "*/test_tp_final.py",
+    "whosdatpokemon/asgi.py",
+    "whosdatpokemon/wsgi.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 0
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "DJ"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["pokedex", "comptes", "equipes", "combat", "whosdatpokemon"]
+
+[tool.ruff.format]
+quote-style = "single"
