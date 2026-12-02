@@ -6,7 +6,6 @@ branch = true
 omit = [
     "*/migrations/*",
     "*/tests.py",
-    "*/test_*.py",
     "whosdatpokemon/asgi.py",
     "whosdatpokemon/wsgi.py",
 ]
