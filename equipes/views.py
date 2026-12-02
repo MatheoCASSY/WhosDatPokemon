@@ -89,7 +89,7 @@ def detail_membre(request: HttpRequest, pk: int) -> HttpResponse:
         form.save()
         messages.success(request, f'{membre.nom} a été mis à jour.')
         return redirect('equipes:membre', pk=membre.pk)
-    stats = list(zip(LIBELLES_STATS, membre.stats().values()))
+    stats = list(zip(LIBELLES_STATS, membre.stats().values(), strict=True))
     return render(request, 'equipes/membre.html', {
         'membre': membre, 'form': form, 'stats': stats, 'total_ev_max': TOTAL_EV_MAX,
     })
