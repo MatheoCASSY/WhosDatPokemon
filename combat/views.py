@@ -5,10 +5,9 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
-
-from .forms import ChoixCombatForm
 from pydantic import ValidationError
 
+from .forms import ChoixCombatForm
 from .moteur import Action, ActionInvalide, EtatCombat, jouer_tour
 from .preparation import charger_table, combattants_equipe, equipe_aleatoire
 

@@ -8,8 +8,15 @@ from equipes.models import Equipe, MembreEquipe
 from pokedex.models import Pokemon
 
 from .moteur import (
-    Action, ActionInvalide, AttaqueEtat, CombattantEtat, EtatCombat,
-    calculer_degats, choisir_attaque_ia, efficacite, jouer_tour,
+    Action,
+    ActionInvalide,
+    AttaqueEtat,
+    CombattantEtat,
+    EtatCombat,
+    calculer_degats,
+    choisir_attaque_ia,
+    efficacite,
+    jouer_tour,
 )
 
 TABLE = {'electric': {'water': 2.0, 'ground': 0.0}, 'water': {'fire': 2.0, 'water': 0.5}}
