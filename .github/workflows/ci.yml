@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  lint:
+    name: Qualité du code
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Installer les dépendances
+        run: pip install -r requirements-dev.txt
+      - name: Linter (ruff)
+        run: ruff check --output-format=github .
+      # - name: Formatage (ruff)        # à activer après un commit « ruff format . »
+      #   run: ruff format --check .
+
+  tests:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    env:
+      MODE_DEV: "true"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Installer les dépendances
+        run: pip install -r requirements-dev.txt
+      - name: Vérifier la configuration Django
+        run: python manage.py check
+      - name: Vérifier qu'aucune migration ne manque
+        run: python manage.py makemigrations --check --dry-run
+      - name: Lancer les tests avec couverture
+        run: coverage run manage.py test --verbosity 2
+      - name: Rapport de couverture
+        run: coverage report
+      - name: Résumé de couverture sur la page du run
+        if: always() && matrix.python-version == '3.13'
+        run: coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+
+  config-production:
+    name: Configuration de production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      MODE_DEV: "false"
+      SECRET_KEY: ci-cle-factice-qui-ne-sert-qu-aux-verifications-0123456789
+      ALLOWED_HOSTS: exemple.invalid
+      PROD_DB_HOST: 127.0.0.1
+      PROD_DB_NAME: factice
+      PROD_DB_USER: factice
+      PROD_DB_PASSWORD: factice
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Installer les dépendances de production
+        run: pip install -r requirements.txt
+      - name: Contrôles de sécurité Django (check --deploy)
+        run: python manage.py check --deploy --fail-level ERROR
+      - name: Collecte des fichiers statiques (WhiteNoise Manifest)
+        run: python manage.py collectstatic --noinput
+
+  docker:
+    name: Image Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Construire l'image
+        run: docker build --tag whosdatpokemon:ci .
+      - name: Vérifier que Django démarre dans l'image
+        run: docker run --rm -e MODE_DEV=true whosdatpokemon:ci python manage.py check
