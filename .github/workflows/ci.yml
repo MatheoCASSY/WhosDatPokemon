@@ -66,6 +66,7 @@ jobs:
       - name: Résumé de couverture sur la page du run
         if: always() && matrix.python-version == '3.13'
         run: coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+      
 
   config-production:
     name: Configuration de production
@@ -92,6 +93,8 @@ jobs:
         run: python manage.py check --deploy --fail-level ERROR
       - name: Collecte des fichiers statiques (WhiteNoise Manifest)
         run: python manage.py collectstatic --noinput
+      - name: Contrôles de sécurité Django (check --deploy)
+        run: python manage.py check --deploy --tag security --fail-level ERROR
 
   docker:
     name: Image Docker
