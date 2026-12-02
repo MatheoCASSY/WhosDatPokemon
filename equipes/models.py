@@ -89,6 +89,9 @@ class MembreEquipe(models.Model):
         ordering = ['id']
         verbose_name = "membre d'équipe"
 
+    def __str__(self) -> str:
+        return self.nom
+
     @classmethod
     def creer(cls, equipe: Equipe, pokemon: Pokemon) -> 'MembreEquipe':
         attaques = attaques_par_defaut(pokemon) + [None] * 4
@@ -104,9 +107,6 @@ class MembreEquipe(models.Model):
         membre.full_clean()
         membre.save()
         return membre
-
-    def __str__(self) -> str:
-        return self.nom
 
     @property
     def nom(self) -> str:

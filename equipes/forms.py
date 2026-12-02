@@ -21,8 +21,8 @@ class MembreForm(StyleBootstrap, forms.ModelForm):
         fields += [f'iv_{s}' for s in STATS] + [f'ev_{s}' for s in STATS]
         labels = {
             'attaque1': 'Attaque 1', 'attaque2': 'Attaque 2', 'attaque3': 'Attaque 3', 'attaque4': 'Attaque 4',
-            **{f'iv_{s}': libelle for s, libelle in zip(STATS, LIBELLES_STATS)},
-            **{f'ev_{s}': libelle for s, libelle in zip(STATS, LIBELLES_STATS)},
+            **{f'iv_{s}': libelle for s, libelle in zip(STATS, LIBELLES_STATS, strict=True)},
+            **{f'ev_{s}': libelle for s, libelle in zip(STATS, LIBELLES_STATS, strict=True)},
         }
 
     def __init__(self, *args, **kwargs) -> None:
